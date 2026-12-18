@@ -107,6 +107,10 @@ export class Runner {
       case 'stat':
         this.addStat(node.name, node.add, node.silent);
         break;
+      case 'bond':
+        S.bond = { ...S.bond, [node.who]: (S.bond?.[node.who] ?? 0) + node.add };
+        if (node.add > 0) V.toastBond(node.who);
+        break;
       case 'flag':
         S.flags[node.name] = node.value;
         break;

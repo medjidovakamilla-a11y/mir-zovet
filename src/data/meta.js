@@ -61,6 +61,8 @@ export const CHARACTERS = {
   eirin: { name: { ru: 'Эйрин', en: 'Eirin' } },
   leia: { name: { ru: 'Лейа', en: 'Leia' } },
   mirena: { name: { ru: 'Сестра Мирена', en: 'Sister Mirena' } },
+  novice: { name: { ru: 'Послушница', en: 'Novice' }, portrait: 'mirena' },
+  stranger: { name: { ru: 'Незнакомец', en: 'Stranger' }, portrait: 'neil' },
   hooded: { name: { ru: 'Человек в капюшоне', en: 'Hooded figure' }, noPortrait: true },
   red: { name: { ru: 'Рыжий наёмник', en: 'Red-haired mercenary' } },
   girl: { name: { ru: 'Девушка в кирасе', en: 'Girl in a cuirass' } },

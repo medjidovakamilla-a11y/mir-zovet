@@ -9,6 +9,7 @@ export function newState() {
     stats: Object.fromEntries(STAT_ORDER.map((s) => [s, 0])),
     unlocked: { understanding: false },
     met: {},
+    bond: {},
     flags: {},
     relics: [],
     achievements: [],

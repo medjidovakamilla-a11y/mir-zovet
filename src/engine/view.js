@@ -146,9 +146,10 @@ export class View {
       Object.values(this.slots).forEach((s) => s.classList.add('dim'));
       return;
     }
-    const slot = id === 'adelina' ? this.slots.left : this.slots.right;
-    const key = `${id}|${mood ?? ''}`;
-    if (slot.dataset.key !== key) this.fillSlot(slot, id, mood, key);
+    const pid = c.portrait ?? id; // e.g. the unnamed 'stranger' already shows Neil's face
+    const slot = pid === 'adelina' ? this.slots.left : this.slots.right;
+    const key = `${pid}|${mood ?? ''}`;
+    if (slot.dataset.key !== key) this.fillSlot(slot, pid, mood, key);
     Object.values(this.slots).forEach((s) => s.classList.toggle('dim', s !== slot));
   }
 
@@ -518,6 +519,9 @@ export class View {
 
   cardDetail(id) {
     const f = FAVOURITES[id];
+    const bond = Math.max(0, Math.min(5, this.state?.bond?.[id] ?? 0));
+    const hearts = el('div', 'fav-hearts', '♥'.repeat(bond) + '♡'.repeat(5 - bond));
+    hearts.title = ui('bond');
     const wrap = el('div', 'fav-detail');
     wrap.style.setProperty('--c', f.colour);
     const pic = el('div', 'fav-pic big');
@@ -531,12 +535,17 @@ export class View {
     text.append(
       el('div', 'fav-name big', tr(CHARACTERS[id].name)),
       el('div', 'fav-role', tr(f.role)),
+      hearts,
       el('div', 'fav-quote', `«${tr(f.quote)}»`),
       el('div', 'fav-bio', tr(f.bio)),
       back,
     );
     wrap.append(pic, text);
     return wrap;
+  }
+
+  toastBond(id) {
+    this.toast('♥', tr(CHARACTERS[id].name), ui('bondToast'));
   }
 
   toastCard(id) {

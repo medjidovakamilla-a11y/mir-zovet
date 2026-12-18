@@ -5,7 +5,7 @@
 //   say('neil', 'Реплика', 'Line')        a character speaks
 //   say('neil', 'Реплика', 'Line', 'anger')   …with a mood: shows portraits/neil-anger.png
 //   think('Мысль', 'Thought', 'irony')    Adelina's inner voice (italic), mood optional
-//   moods used in the portrait prompts: neutral, irony, fear, anger, tears, shock
+//   moods: Adelina — irony, fear, anger, tears, shock; Neil — cold, warm, anger, surprise
 //   choice('c1', option(...), ...)        a choice; 'c1' remembers which trait was picked
 //   option('core', 'Текст', 'Text', [...])  one option: trait +1, then the nodes inside run
 //   questions({...})                      a menu of questions (see chapter1.js)
@@ -13,6 +13,7 @@
 //   when(state => ..., [...], [...])      branch on traits / flags
 //   stat('distortion', 1, { silent: true })
 //   flag('amulet') · relic('amulet') · achievement('wordForWord')
+//   bond('neil', 1)                      a love interest warms to Adelina (hearts on the card)
 //   unlock('understanding') · fx('flicker') · pause(800) · jump('sceneId') · end()
 
 export const bg = (id) => ({ type: 'bg', id });
@@ -39,3 +40,4 @@ export const fx = (name) => ({ type: 'fx', name });
 export const pause = (ms) => ({ type: 'pause', ms });
 export const jump = (to) => ({ type: 'jump', to });
 export const end = () => ({ type: 'end' });
+export const bond = (who, add = 1) => ({ type: 'bond', who, add });

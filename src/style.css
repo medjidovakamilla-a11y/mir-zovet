@@ -655,3 +655,5 @@ button {
 @media (orientation: portrait) and (max-width: 820px) {
   #rotate { display: flex; }
 }
+
+.fav-hearts { color: var(--c); letter-spacing: 0.25em; font-size: 1.15rem; margin: 0.4rem 0 0.2rem; }
