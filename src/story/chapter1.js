@@ -180,7 +180,7 @@ export const CHAPTER_1 = {
           record: 'c4',
           title: { ru: 'Город на склоне', en: 'The hillside town' },
           points: [
-            point('mercs', 'limit', 30, 58, 'Наёмники у колодца', 'Mercenaries by the well', [
+            point('mercs', 'limit', 18.5, 63, 'Наёмники у колодца', 'Mercenaries by the well', [
               bg('town'),
               n('У колодца трое: рыжий с ножом, девушка в перекошенной кирасе, молчаливый бородач.',
                 'Three by the well: a red-haired man with a knife, a girl in a crooked cuirass, a silent bearded man.'),
@@ -205,7 +205,7 @@ export const CHAPTER_1 = {
                 ],
               }),
             ]),
-            point('walk', 'understanding', 62, 38, 'Прогуляться по городу', 'Walk around town', [
+            point('walk', 'understanding', 50, 40, 'Прогуляться по городу', 'Walk around town', [
               bg('town'),
               n('Аделина идёт по пустой улице и слышит разговор охотников.',
                 'Adelina walks down an empty street and overhears two hunters.'),
@@ -213,7 +213,7 @@ export const CHAPTER_1 = {
                 'Strangers came from the south. Grey cloaks, marks on their sleeves. Looking for someone.'),
               say('hunter2', 'Если бы не ведьма…', 'If it weren’t for the witch…'),
             ]),
-            point('temple', 'edge', 78, 70, 'Вернуться в храм', 'Go back to the temple', [
+            point('temple', 'edge', 74, 62, 'Вернуться в храм', 'Go back to the temple', [
               bg('altar'),
               n('Жрецов нет. Храм пуст. Аделина снова стоит перед тем же алтарём.',
                 'No priests. The temple is empty. Adelina stands before the same altar again.'),
