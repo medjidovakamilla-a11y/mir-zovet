@@ -1,12 +1,12 @@
 # 🔥 Emberfall
 
+**▶ Play now: https://medjidovakamilla-a11y.github.io/emberfall/**
+
 *A tale of the fading flame* — a 2D top-down fantasy RPG that runs in the browser.
 English and Russian, desktop and mobile.
 
 The Great Ember that kept the land warm is fading, and monsters creep out of Thornwood Forest at night.
 Start in Ashford Village, talk to Elder Bram, and set out on the road east.
-
-**▶ Play now: https://medjidovakamilla-a11y.github.io/emberfall/**
 
 > **Status:** early prototype (v0.2). Graphics are placeholder shapes.
 
