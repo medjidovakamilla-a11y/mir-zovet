@@ -1,54 +1,45 @@
-# 🔥 Emberfall
+# Мир, что зовёт меня · The World That Calls Me
 
-**▶ Play now: https://medjidovakamilla-a11y.github.io/emberfall/**
+**▶ Играть / Play: https://medjidovakamilla-a11y.github.io/mir-zovet/**
 
-*A tale of the fading flame* — a 2D top-down fantasy RPG that runs in the browser.
-English and Russian, desktop and mobile.
+Тёмное фэнтези на стыке визуальной новеллы и RPG. Студентку-психолога прямо с экзамена переносит в Ларесс — мир, который пятый год проигрывает войну демонам. Выборы в диалогах формируют характер героини.
 
-The Great Ember that kept the land warm is fading, and monsters creep out of Thornwood Forest at night.
-Start in Ashford Village, talk to Elder Bram, and set out on the road east.
+*A dark-fantasy visual novel with RPG traits. A psychology student is pulled from her exam into Laress, a land losing its war against demons. Your choices shape who she becomes.*
 
-> **Status:** early prototype (v0.2). Graphics are placeholder shapes.
+> **Статус:** черновая версия 0.3. Движок новеллы готов, текст главы 1 — временный пересказ, фоны — заглушки.
 
-## How to play
+## Что уже работает
 
-| | Keyboard | Phone / tablet |
-|---|---|---|
-| Move | Arrows / WASD | On-screen arrows |
-| Talk / look | E / Space / Enter | **A** button |
-| Language | L or the 🌐 button | 🌐 button |
-| Menu | Esc | ☰ Menu |
+- Сцены, реплики, мысли героини, эффекты (мигание лампы, тишина)
+- Выборы, каждый даёт +1 к характеристике: Ядро, Маска, Грань, Предел, Отсутствие, Понимание (открывается в конце главы), скрытое Искажение
+- Меню вопросов персонажу, реакции на прошлые выборы, достижения, реликвии
+- Карта города с точками
+- Дневник (характеристики, реликвии, достижения) и журнал реплик
+- Русский и английский, переключаются в любой момент
+- Автосохранение в начале каждой сцены
 
-Progress is saved automatically in your browser.
+## Управление
 
-## Roadmap
+Клик или Пробел/Enter — дальше · 1–3 — выбрать вариант · Esc — закрыть окно
 
-- [x] Stage 1 — project setup, auto-publishing to GitHub Pages
-- [x] Stage 2 — Ashford Village, walking, dialogs, EN/RU, saving, touch controls
-- [ ] Stage 3 — turn-based battles, enemies, XP and levels
-- [ ] Stage 4 — the adventure: village → forest → cave → boss, inventory
-- [ ] Stage 5 — music, sound, real pixel art, polish
-- [ ] Stage 6 — release on itch.io
-
-## Run it yourself
-
-```bash
-npm install
-npm run dev      # play locally at http://localhost:5173
-npm run build    # production build in dist/ (upload this to itch.io as a zip)
-```
-
-Built with [Phaser 3](https://phaser.io) and [Vite](https://vitejs.dev).
-
-## Project layout
+## Как устроен проект
 
 ```
 src/
-  main.js              game setup
-  i18n.js              all game text (English + Russian)
-  save.js              saving / loading
-  tiles.js             map tile legend
-  maps/village.js      Ashford Village map (editable text grid)
-  scenes/              Boot (placeholder art), Menu, Village
-  ui/                  dialog box, touch controls
+  story/chapter1.js   текст главы 1 (сцены, выборы) — здесь пишется история
+  engine/dsl.js       короткие команды для сцен: n(), say(), think(), choice()…
+  engine/runner.js    проигрывает сцены
+  engine/view.js      экран: фон, текст, выборы, карта, дневник
+  engine/state.js     сохранение
+  data/meta.js        характеристики, персонажи, реликвии, достижения, фоны
+  i18n.js             тексты интерфейса RU/EN
+  style.css           внешний вид
+```
+
+## Запуск у себя
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # готовая версия в dist/ (для itch.io — заархивировать)
 ```

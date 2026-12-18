@@ -1,102 +1,102 @@
-// All game text in English and Russian.
-// To change a line, edit it here. Lists ([...]) are shown one by one in a dialog.
+// Interface text in Russian and English. Story text lives in src/story/.
 
-const STRINGS = {
-  en: {
-    subtitle: 'A tale of the fading flame',
-    newGame: 'New Game',
-    continue: 'Continue',
-    language: 'Language: English',
-    version: 'v0.2 · early prototype',
-    controlsKeys: 'Arrows / WASD — move   ·   E / Space — talk   ·   Esc — menu',
-    controlsTouch: 'On-screen arrows — move   ·   A — talk',
-    menu: 'Menu',
-    locationVillage: 'Ashford Village',
-    promptTalk: '{key} talk',
-    promptLook: '{key} look',
-
-    elderName: 'Elder Bram',
-    elderIntro: [
-      'Ah, a traveller! Welcome to Ashford, the last village of Emberfall.',
-      'Long ago, the Great Ember kept our land warm and safe. Now its flame is fading...',
-      'Every night, monsters creep out of Thornwood Forest. Our people are afraid.',
-      'Rest here for now. When you are ready, the road east leads to the forest.',
-    ],
-    elderRepeat: [
-      'The road east leads to Thornwood Forest. Be careful out there, traveller.',
-    ],
-    homeName: 'Your home',
-    homeLines: ['Home, sweet home. The game saves your progress automatically.'],
-    shopName: 'General store',
-    shopLines: ['The door is locked. A note says: "Back soon!"'],
-    wellName: 'Old well',
-    wellLines: ['The water is cold and clear. You feel refreshed.'],
-    signName: 'Signpost',
-    signLines: [
-      'East: Thornwood Forest.',
-      'Fallen trees block the road... (coming in the next update)',
-    ],
-  },
-
+const UI = {
   ru: {
-    subtitle: 'Сказание об угасающем пламени',
+    title: 'Мир, что зовёт меня',
+    subtitle: 'Тёмное фэнтези · визуальная новелла',
     newGame: 'Новая игра',
+    newGameConfirm: 'Точно? Прогресс сотрётся',
     continue: 'Продолжить',
     language: 'Язык: Русский',
-    version: 'v0.2 · ранний прототип',
-    controlsKeys: 'Стрелки / WASD — идти   ·   E / Пробел — говорить   ·   Esc — меню',
-    controlsTouch: 'Стрелки на экране — идти   ·   A — говорить',
+    draftNote: 'Черновая версия. Текст сцен — временный, по пересказу дизайн-документа.',
+    journal: 'Дневник',
+    log: 'Журнал',
     menu: 'Меню',
-    locationVillage: 'Деревня Эшфорд',
-    promptTalk: '{key} говорить',
-    promptLook: '{key} смотреть',
-
-    elderName: 'Старейшина Брам',
-    elderIntro: [
-      'А, путник! Добро пожаловать в Эшфорд — последнюю деревню Эмберфолла.',
-      'Давным-давно Великое Пламя согревало и защищало нашу землю. Теперь оно угасает...',
-      'Каждую ночь из Тернового леса выходят чудовища. Люди боятся.',
-      'Отдохни пока. Когда будешь готов, дорога на восток приведёт тебя в лес.',
-    ],
-    elderRepeat: [
-      'Дорога на восток ведёт в Терновый лес. Будь осторожен, путник.',
-    ],
-    homeName: 'Твой дом',
-    homeLines: ['Дом, милый дом. Игра сохраняет прогресс автоматически.'],
-    shopName: 'Лавка',
-    shopLines: ['Дверь заперта. На записке: «Скоро вернусь!»'],
-    wellName: 'Старый колодец',
-    wellLines: ['Вода холодная и чистая. Ты чувствуешь прилив сил.'],
-    signName: 'Указатель',
-    signLines: [
-      'Восток: Терновый лес.',
-      'Дорогу завалило деревьями... (откроется в следующем обновлении)',
-    ],
+    close: 'Закрыть',
+    stats: 'Характеристики',
+    relics: 'Реликвии',
+    achievements: 'Достижения',
+    empty: 'Пока пусто',
+    locked: 'Ещё не открыто',
+    thoughts: 'Аделина · мысли',
+    achievementToast: 'Достижение',
+    relicToast: 'Новая реликвия',
+    statUnlocked: 'Новый стат открыт: ПОНИМАНИЕ',
+    statUnlockedSub: 'Вы начали видеть не только мир — но и себя в нём.',
+    chapterEnd: 'Конец главы',
+    chapterSummary: 'Кем Аделина стала за этот день',
+    comingSoon: 'Глава 2 — скоро',
+    toMenu: 'В меню',
+    noMoreQuestions: 'Больше вопросов нет',
+    rotate: 'Поверните телефон горизонтально',
+    placeholderBg: 'временный фон',
+    mapHint: 'Куда пойти?',
+  },
+  en: {
+    title: 'The World That Calls Me',
+    subtitle: 'Dark fantasy · visual novel',
+    newGame: 'New Game',
+    newGameConfirm: 'Sure? Progress will be erased',
+    continue: 'Continue',
+    language: 'Language: English',
+    draftNote: 'Draft build. Scene text is temporary, retold from the design document.',
+    journal: 'Journal',
+    log: 'Log',
+    menu: 'Menu',
+    close: 'Close',
+    stats: 'Traits',
+    relics: 'Relics',
+    achievements: 'Achievements',
+    empty: 'Nothing yet',
+    locked: 'Not unlocked yet',
+    thoughts: 'Adelina · thoughts',
+    achievementToast: 'Achievement',
+    relicToast: 'New relic',
+    statUnlocked: 'New trait unlocked: UNDERSTANDING',
+    statUnlockedSub: 'You have begun to see not only the world — but yourself in it.',
+    chapterEnd: 'End of chapter',
+    chapterSummary: 'Who Adelina became today',
+    comingSoon: 'Chapter 2 — coming soon',
+    toMenu: 'Main menu',
+    noMoreQuestions: 'No more questions',
+    rotate: 'Please turn your phone sideways',
+    placeholderBg: 'placeholder background',
+    mapHint: 'Where to go?',
   },
 };
 
-const LANG_KEY = 'emberfall.lang';
+const LANG_KEY = 'mir.lang';
 
 function detectLang() {
   try {
-    const stored = localStorage.getItem(LANG_KEY);
-    if (stored === 'en' || stored === 'ru') return stored;
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'ru' || saved === 'en') return saved;
   } catch { /* storage unavailable */ }
   return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
 }
 
 let lang = detectLang();
+const listeners = new Set();
 
 export const getLang = () => lang;
 
 export function toggleLang() {
-  lang = lang === 'en' ? 'ru' : 'en';
+  lang = lang === 'ru' ? 'en' : 'ru';
   try { localStorage.setItem(LANG_KEY, lang); } catch { /* ignore */ }
-  return lang;
+  document.documentElement.lang = lang;
+  listeners.forEach((fn) => fn(lang));
 }
 
-export function t(key) {
-  return STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
+export const onLangChange = (fn) => listeners.add(fn);
+
+/** Interface string by key. */
+export const ui = (key) => UI[lang][key] ?? UI.ru[key] ?? key;
+
+/** Story text: { ru, en } object (or plain string) → current language. */
+export function tr(text) {
+  if (text == null) return '';
+  if (typeof text === 'string') return text;
+  return text[lang] ?? text.ru ?? '';
 }
 
-export const FONT = '"Trebuchet MS", "Segoe UI", Verdana, sans-serif';
+document.documentElement.lang = lang;

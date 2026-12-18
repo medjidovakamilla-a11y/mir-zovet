@@ -1,0 +1,39 @@
+// Small helpers for writing scenes. Every text is given in Russian, then English.
+//
+//   bg('temple')                          change background
+//   n('Текст', 'Text')                    narration
+//   say('neil', 'Реплика', 'Line')        a character speaks
+//   think('Мысль', 'Thought')             Adelina's inner voice (italic)
+//   choice('c1', option(...), ...)        a choice; 'c1' remembers which trait was picked
+//   option('core', 'Текст', 'Text', [...])  one option: trait +1, then the nodes inside run
+//   questions({...})                      a menu of questions (see chapter1.js)
+//   map({...})                            the town map with clickable points
+//   when(state => ..., [...], [...])      branch on traits / flags
+//   stat('distortion', 1, { silent: true })
+//   flag('amulet') · relic('amulet') · achievement('wordForWord')
+//   unlock('understanding') · fx('flicker') · pause(800) · jump('sceneId') · end()
+
+export const bg = (id) => ({ type: 'bg', id });
+export const n = (ru, en) => ({ type: 'say', who: null, text: { ru, en } });
+export const say = (who, ru, en) => ({ type: 'say', who, text: { ru, en } });
+export const think = (ru, en) => ({ type: 'say', who: 'adelina', thought: true, text: { ru, en } });
+
+export const choice = (record, ...options) => ({ type: 'choice', record, options });
+export const option = (stat, ru, en, then = []) => ({ stat, text: { ru, en }, then });
+
+export const questions = (cfg) => ({ type: 'questions', ...cfg });
+export const ask = (id, ru, en, then = []) => ({ id, text: { ru, en }, then });
+
+export const map = (cfg) => ({ type: 'map', ...cfg });
+export const point = (id, stat, x, y, ru, en, then = []) => ({ id, stat, x, y, label: { ru, en }, then });
+
+export const when = (test, then, otherwise = []) => ({ type: 'if', test, then, else: otherwise });
+export const stat = (name, add = 1, opts = {}) => ({ type: 'stat', name, add, ...opts });
+export const flag = (name, value = true) => ({ type: 'flag', name, value });
+export const relic = (id) => ({ type: 'relic', id });
+export const achievement = (id) => ({ type: 'achievement', id });
+export const unlock = (name) => ({ type: 'unlock', name });
+export const fx = (name) => ({ type: 'fx', name });
+export const pause = (ms) => ({ type: 'pause', ms });
+export const jump = (to) => ({ type: 'jump', to });
+export const end = () => ({ type: 'end' });

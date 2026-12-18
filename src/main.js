@@ -1,20 +1,114 @@
-import Phaser from 'phaser';
-import BootScene from './scenes/BootScene.js';
-import MenuScene from './scenes/MenuScene.js';
-import VillageScene from './scenes/VillageScene.js';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/lora/400.css';
+import '@fontsource/lora/400-italic.css';
+import './style.css';
 
-const game = new Phaser.Game({
-  type: Phaser.AUTO,
-  parent: 'game',
-  width: 960,
-  height: 540,
-  backgroundColor: '#14101e',
-  pixelArt: true,
-  physics: { default: 'arcade', arcade: { debug: false } },
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  input: { activePointers: 3 },
-  scene: [BootScene, MenuScene, VillageScene],
+import { ui, toggleLang, onLangChange } from './i18n.js';
+import { View } from './engine/view.js';
+import { Runner } from './engine/runner.js';
+import { newState, loadGame, hasSave, clearSave } from './engine/state.js';
+import { CHAPTER_1 } from './story/chapter1.js';
+
+const view = new View();
+const title = document.querySelector('#title');
+const hud = document.querySelector('#hud');
+let confirmNew = false;
+let playing = false;
+let runner = null;
+
+function renderHud() {
+  hud.replaceChildren(
+    hudButton(ui('journal'), () => view.openPanel('journal')),
+    hudButton(ui('log'), () => view.openPanel('log')),
+    hudButton(ui('language').includes('English') ? 'EN' : 'RU', () => toggleLang()),
+    hudButton(ui('menu'), () => showTitle()),
+  );
+}
+
+function hudButton(label, onClick) {
+  const b = document.createElement('button');
+  b.className = 'hud-btn';
+  b.textContent = label;
+  b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+  return b;
+}
+
+function renderTitle() {
+  const box = document.createElement('div');
+  box.className = 'title-box';
+  const h1 = document.createElement('h1');
+  h1.textContent = ui('title');
+  const sub = document.createElement('div');
+  sub.className = 'title-sub';
+  sub.textContent = ui('subtitle');
+  const line = document.createElement('div');
+  line.className = 'title-line';
+  const menu = document.createElement('div');
+  menu.className = 'title-menu';
+
+  if (hasSave()) menu.append(menuButton(ui('continue'), () => start(loadGame())));
+  menu.append(menuButton(confirmNew ? ui('newGameConfirm') : ui('newGame'), () => {
+    if (hasSave() && !confirmNew) { confirmNew = true; renderTitle(); return; }
+    confirmNew = false;
+    clearSave();
+    start(newState());
+  }));
+  menu.append(menuButton(ui('language'), () => toggleLang()));
+
+  const note = document.createElement('div');
+  note.className = 'title-note';
+  note.textContent = ui('draftNote');
+
+  box.append(h1, sub, line, menu, note);
+  title.replaceChildren(box);
+}
+
+function menuButton(label, onClick) {
+  const b = document.createElement('button');
+  b.className = 'title-btn';
+  b.textContent = label;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function showTitle() {
+  playing = false;
+  runner?.stop();
+  view.reset();
+  view.setBackground('title');
+  hud.hidden = true;
+  confirmNew = false;
+  renderTitle();
+  title.hidden = false;
+}
+
+async function start(state) {
+  title.hidden = true;
+  hud.hidden = false;
+  view.reset();
+  view.state = state;
+  playing = true;
+  runner?.stop();
+  const current = new Runner(CHAPTER_1, state, view);
+  runner = current;
+  try {
+    await current.play(state.scene ?? CHAPTER_1.start);
+  } catch (e) {
+    console.error(e);
+  }
+  // Back to the title when the chapter ends (unless the player already left).
+  if (runner === current && !current.stopped) showTitle();
+}
+
+onLangChange(() => {
+  renderHud();
+  if (!title.hidden) renderTitle();
 });
 
-// Handy for debugging in the browser console.
-window.__emberfall = game;
+renderHud();
+showTitle();
+
+// For testing in the browser console.
+window.__mir = { view };
