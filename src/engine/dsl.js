@@ -3,7 +3,9 @@
 //   bg('temple')                          change background
 //   n('Текст', 'Text')                    narration
 //   say('neil', 'Реплика', 'Line')        a character speaks
-//   think('Мысль', 'Thought')             Adelina's inner voice (italic)
+//   say('neil', 'Реплика', 'Line', 'anger')   …with a mood: shows portraits/neil-anger.png
+//   think('Мысль', 'Thought', 'irony')    Adelina's inner voice (italic), mood optional
+//   moods used in the portrait prompts: neutral, irony, fear, anger, tears, shock
 //   choice('c1', option(...), ...)        a choice; 'c1' remembers which trait was picked
 //   option('core', 'Текст', 'Text', [...])  one option: trait +1, then the nodes inside run
 //   questions({...})                      a menu of questions (see chapter1.js)
@@ -15,8 +17,8 @@
 
 export const bg = (id) => ({ type: 'bg', id });
 export const n = (ru, en) => ({ type: 'say', who: null, text: { ru, en } });
-export const say = (who, ru, en) => ({ type: 'say', who, text: { ru, en } });
-export const think = (ru, en) => ({ type: 'say', who: 'adelina', thought: true, text: { ru, en } });
+export const say = (who, ru, en, mood) => ({ type: 'say', who, text: { ru, en }, mood });
+export const think = (ru, en, mood) => ({ type: 'say', who: 'adelina', thought: true, text: { ru, en }, mood });
 
 export const choice = (record, ...options) => ({ type: 'choice', record, options });
 export const option = (stat, ru, en, then = []) => ({ stat, text: { ru, en }, then });

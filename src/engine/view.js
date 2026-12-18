@@ -12,6 +12,23 @@ function el(tag, className, text) {
 
 const TYPE_MS = 22;
 
+// Pictures are found by file name, so new art needs no code changes:
+//   public/bg/<background id>.jpg           e.g. bg/exam.jpg
+//   public/portraits/<character id>.png     e.g. portraits/neil.png
+//   public/portraits/<id>-<mood>.png        e.g. portraits/adelina-irony.png
+const imageCache = new Map();
+function probe(url) {
+  if (!imageCache.has(url)) {
+    imageCache.set(url, new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = url;
+    }));
+  }
+  return imageCache.get(url);
+}
+
 // Everything the player sees: background, text box, choices, map, panels.
 export class View {
   constructor() {
@@ -28,6 +45,7 @@ export class View {
     this.toasts = $('#toasts');
     this.panel = $('#panel');
     this.overlay = $('#overlay');
+    this.slots = { left: $('#portrait-left'), right: $('#portrait-right') };
 
     this.state = null;
     this.log = [];
@@ -87,6 +105,7 @@ export class View {
     this.overlayRender = null;
     this.choiceItems = null;
     this.mapData = null;
+    this.clearPortraits();
     this.closePanel();
   }
 
@@ -94,19 +113,80 @@ export class View {
   setBackground(id) {
     const def = BACKGROUNDS[id] ?? {};
     this.bgId = id;
+    this.bgHasImage = false;
     this.bg.className = `bg ${def.className ?? ''}`;
-    this.bg.style.backgroundImage = def.image ? `url(${def.image})` : '';
+    this.bg.style.backgroundImage = '';
     this.bg.classList.remove('bg-in');
     void this.bg.offsetWidth; // restart fade-in
     this.bg.classList.add('bg-in');
     this.renderBgLabel();
+    this.clearPortraits();
+    const url = def.image ?? `bg/${id}.jpg`;
+    probe(url).then((ok) => {
+      if (!ok || this.bgId !== id) return;
+      this.bgHasImage = true;
+      this.bg.className = 'bg bg-in bg-image';
+      this.bg.style.backgroundImage = `url("${url}")`;
+      this.renderBgLabel();
+    });
   }
 
   renderBgLabel() {
     const def = BACKGROUNDS[this.bgId];
-    const show = def && !def.image && this.bgId !== 'title';
+    const show = def && !this.bgHasImage && this.bgId !== 'title';
     this.bgLabel.hidden = !show;
     if (show) this.bgLabel.textContent = `${ui('placeholderBg')}: ${tr(def.label)}`;
+  }
+
+  // ---------- Portraits: Adelina on the left, whoever she talks to on the right ----------
+  showPortrait(id, mood) {
+    const c = id ? CHARACTERS[id] : null;
+    if (!c || c.noPortrait) {
+      Object.values(this.slots).forEach((s) => s.classList.add('dim'));
+      return;
+    }
+    const slot = id === 'adelina' ? this.slots.left : this.slots.right;
+    const key = `${id}|${mood ?? ''}`;
+    if (slot.dataset.key !== key) this.fillSlot(slot, id, mood, key);
+    Object.values(this.slots).forEach((s) => s.classList.toggle('dim', s !== slot));
+  }
+
+  fillSlot(slot, id, mood, key) {
+    const sameCharacter = slot.dataset.id === id;
+    slot.dataset.key = key;
+    slot.dataset.id = id;
+    slot.hidden = false;
+    if (!sameCharacter) {
+      slot.replaceChildren(el('div', 'silhouette'));
+      slot.classList.remove('enter');
+      void slot.offsetWidth;
+      slot.classList.add('enter');
+    }
+    const urls = mood ? [`portraits/${id}-${mood}.png`, `portraits/${id}.png`] : [`portraits/${id}.png`];
+    (async () => {
+      for (const url of urls) {
+        // eslint-disable-next-line no-await-in-loop
+        if (await probe(url)) {
+          if (slot.dataset.key !== key) return;
+          const img = el('img');
+          img.src = url;
+          img.alt = '';
+          slot.replaceChildren(img);
+          return;
+        }
+      }
+      if (slot.dataset.key === key && !slot.querySelector('.silhouette')) slot.replaceChildren(el('div', 'silhouette'));
+    })();
+  }
+
+  clearPortraits() {
+    for (const slot of Object.values(this.slots)) {
+      slot.hidden = true;
+      slot.dataset.key = '';
+      slot.dataset.id = '';
+      slot.classList.remove('dim');
+      slot.replaceChildren();
+    }
   }
 
   showCaption(title) {
@@ -119,8 +199,9 @@ export class View {
   }
 
   // ---------- Text ----------
-  say(who, text, { thought = false } = {}) {
+  say(who, text, { thought = false, mood = null } = {}) {
     this.current = { who, text, thought };
+    this.showPortrait(thought ? 'adelina' : who, mood);
     this.log.push(this.current);
     if (this.log.length > 300) this.log.shift();
     this.textbox.hidden = false;

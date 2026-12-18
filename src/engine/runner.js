@@ -60,7 +60,7 @@ export class Runner {
         V.setBackground(node.id);
         break;
       case 'say':
-        await V.say(node.who, node.text, { thought: node.thought });
+        await V.say(node.who, node.text, { thought: node.thought, mood: node.mood });
         break;
       case 'choice': {
         const i = await V.choose(node.options.map((o) => ({ text: o.text })));

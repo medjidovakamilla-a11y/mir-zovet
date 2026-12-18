@@ -49,16 +49,18 @@ export const STATS = {
 
 export const STAT_ORDER = ['core', 'mask', 'edge', 'limit', 'absence', 'understanding', 'distortion'];
 
+// Portraits: public/portraits/<id>.png, moods as <id>-<mood>.png. Until a picture
+// exists, a dark silhouette stands in. noPortrait: part of the background, no picture.
 export const CHARACTERS = {
   adelina: { name: { ru: 'Аделина', en: 'Adelina' } },
   neil: { name: { ru: 'Нэйль', en: 'Neil' } },
   mirena: { name: { ru: 'Сестра Мирена', en: 'Sister Mirena' } },
-  hooded: { name: { ru: 'Человек в капюшоне', en: 'Hooded figure' } },
+  hooded: { name: { ru: 'Человек в капюшоне', en: 'Hooded figure' }, noPortrait: true },
   red: { name: { ru: 'Рыжий наёмник', en: 'Red-haired mercenary' } },
   girl: { name: { ru: 'Девушка в кирасе', en: 'Girl in a cuirass' } },
   beard: { name: { ru: 'Бородач', en: 'Bearded man' } },
-  hunter: { name: { ru: 'Охотник', en: 'Hunter' } },
-  hunter2: { name: { ru: 'Второй охотник', en: 'Second hunter' } },
+  hunter: { name: { ru: 'Охотник', en: 'Hunter' }, noPortrait: true },
+  hunter2: { name: { ru: 'Второй охотник', en: 'Second hunter' }, noPortrait: true },
 };
 
 export const RELICS = {
@@ -77,8 +79,8 @@ export const ACHIEVEMENTS = {
   },
 };
 
-// Placeholder backgrounds: CSS only. To use a real picture later, add
-// image: 'bg/exam.jpg' (file in public/bg/) and the CSS is ignored.
+// Backgrounds. A picture saved as public/bg/<id>.jpg (e.g. bg/exam.jpg) replaces
+// the CSS placeholder automatically. To use another file name, add image: 'bg/…'.
 export const BACKGROUNDS = {
   title: { label: { ru: 'титул', en: 'title' }, className: 'bg-title' },
   exam: { label: { ru: 'аудитория, экзамен', en: 'exam hall' }, className: 'bg-exam' },
