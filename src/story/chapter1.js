@@ -21,11 +21,61 @@ function neilMood(state) {
 
 export const CHAPTER_1 = {
   title: { ru: 'Глава 1. Мир, что зовёт меня', en: 'Chapter 1. The World That Calls Me' },
-  start: 'exam',
+  start: 'morning',
   scenes: {
+    // 0. Утро до экзамена — что Аделина теряет (сцена утверждена автором 18.12.2026)
+    morning: {
+      title: { ru: 'Глава 1\nМир, что зовёт меня', en: 'Chapter 1\nThe World That Calls Me' },
+      next: 'exam',
+      nodes: [
+        bg('room'),
+        n('Будильник звонит в седьмой раз. Или в восьмой. Аделина перестала считать на пятом.',
+          'The alarm goes off for the seventh time. Or the eighth. Adelina stopped counting at five.'),
+        think('Нейропсихология. Сегодня. Отлично. Просто отлично.',
+          'Neuropsychology. Today. Great. Just great.', 'irony'),
+        n('С кухни пахнет подгоревшими тостами. Мамин голос пробивается сквозь дверь.',
+          'The kitchen smells of burnt toast. Mum’s voice comes through the door.'),
+        say('mom', 'Адель! Завтрак на столе! Я убегаю, ключи не забудь!',
+          'Adel! Breakfast’s on the table! I’m off, don’t forget your keys!'),
+        think('Тосты опять угольные. Стабильность — признак здоровой семьи. Так написано в учебнике. Кажется.',
+          'Charcoal toast again. Stability is a sign of a healthy family. It says so in the textbook. I think.', 'irony'),
+        n('Хлопает входная дверь. В квартире становится тихо.',
+          'The front door slams. The flat goes quiet.'),
+        n('Зеркало в прихожей. Бледная, круги под глазами. Тонкие косички, которые она заплетала в три часа ночи вместо двадцать седьмого билета. Жёлтая куртка, чёрный топ, серебряный крестик на цепочке.',
+          'The hallway mirror. Pale, dark circles under her eyes. Thin braids she plaited at three in the morning instead of learning exam question twenty-seven. Yellow jacket, black top, a silver cross on a chain.'),
+        think('Крестик я купила на распродаже, потому что красивый. Бог, если ты есть, — ничего личного.',
+          'I bought the cross in a sale because it was pretty. God, if you exist, it’s nothing personal.', 'irony'),
+        n('Шпаргалка, сложенная вчетверо, отправляется в рукав.',
+          'A cheat sheet, folded in four, goes up her sleeve.'),
+        n('Телефон вибрирует. Два сообщения.', 'Her phone buzzes. Two messages.'),
+        say('mom', '«Удачи, доча! Ты всё знаешь, я верю. Позвони сразу после ❤️»',
+          '“Good luck, sweetheart! You know it all, I believe in you. Call me right after ❤️”'),
+        say('ex', '«Надо поговорить. Сегодня.»', '“We need to talk. Today.”'),
+        think('Конечно. Именно сегодня.', 'Of course. Today of all days.', 'irony'),
+        choice('c0',
+          option('core', 'Написать бывшему: «Нет.»', 'Text the ex: “No.”', [
+            think('Одно слово. Удивительно, как легко.', 'One word. Amazing how easy that was.'),
+          ]),
+          option('mask', 'Написать бывшему: «Конечно 🙂» — и не прийти', 'Text the ex: “Sure 🙂” — and never show up', [
+            think('Улыбочка. Пусть ждёт.', 'A little smiley. Let him wait.', 'irony'),
+          ]),
+          option('absence', 'Удалить сообщение, не открывая', 'Delete it without opening', [
+            think('Его нет. Меня тоже нет. Удобно.', 'He doesn’t exist. Neither do I. Convenient.'),
+          ]),
+        ),
+        choice('mom',
+          option(null, 'Ответить маме: «Люблю. Позвоню после.»', 'Reply to Mum: “Love you. I’ll call after.”', [
+            flag('momReplied'),
+          ]),
+          option(null, '«Потом отвечу. После экзамена»', '“I’ll reply later. After the exam”', []),
+        ),
+        think('Метро. Сорок минут, чтобы выучить то, что не выучила за семестр.',
+          'The metro. Forty minutes to learn what I didn’t learn all term.', 'irony'),
+      ],
+    },
+
     // 1. Экзамен — без выбора
     exam: {
-      title: { ru: 'Глава 1\nМир, что зовёт меня', en: 'Chapter 1\nThe World That Calls Me' },
       next: 'crossing',
       nodes: [
         bg('exam'),
@@ -238,6 +288,11 @@ export const CHAPTER_1 = {
         bg('cell'),
         n('Келья. Узкая кровать, одна свеча. Аделина думает о прожитом дне.',
           'A cell. A narrow bed, a single candle. Adelina thinks back over the day.'),
+        when((s) => s.flags.momReplied,
+          [think('Последнее, что я ей написала, — «люблю». Хоть что-то я сделала правильно.',
+            'The last thing I wrote to her was “love you”. At least I got one thing right.', 'tears')],
+          [think('Я так и не ответила маме. «Потом». Потом.',
+            'I never replied to Mum. “Later.” Later.', 'tears')]),
         when((s) => s.flags.amulet, [
           n('Под подушкой амулет понемногу теплеет.', 'Under the pillow, the amulet is slowly growing warm.'),
           stat('distortion', 1, { silent: true }),

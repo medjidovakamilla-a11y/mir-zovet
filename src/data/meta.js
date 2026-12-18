@@ -67,6 +67,8 @@ export const CHARACTERS = {
   beard: { name: { ru: 'Бородач', en: 'Bearded man' } },
   hunter: { name: { ru: 'Охотник', en: 'Hunter' }, noPortrait: true },
   hunter2: { name: { ru: 'Второй охотник', en: 'Second hunter' }, noPortrait: true },
+  mom: { name: { ru: 'Мама', en: 'Mum' }, noPortrait: true },
+  ex: { name: { ru: 'Бывший', en: 'The ex' }, noPortrait: true },
 };
 
 export const RELICS = {
@@ -89,6 +91,7 @@ export const ACHIEVEMENTS = {
 // the CSS placeholder automatically. To use another file name, add image: 'bg/…'.
 export const BACKGROUNDS = {
   title: { label: { ru: 'титул', en: 'title' }, className: 'bg-title' },
+  room: { label: { ru: 'комната Аделины, утро', en: 'Adelina’s room, morning' }, className: 'bg-room' },
   exam: { label: { ru: 'аудитория, экзамен', en: 'exam hall' }, className: 'bg-exam' },
   restroom: { label: { ru: 'туалет университета', en: 'university restroom' }, className: 'bg-restroom' },
   runes: { label: { ru: 'каменный круг с рунами', en: 'stone circle of runes' }, className: 'bg-runes' },
