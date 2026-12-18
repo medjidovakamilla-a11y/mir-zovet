@@ -69,6 +69,8 @@ export const CHARACTERS = {
   hunter2: { name: { ru: 'Второй охотник', en: 'Second hunter' }, noPortrait: true },
   mom: { name: { ru: 'Мама', en: 'Mum' }, noPortrait: true },
   ex: { name: { ru: 'Бывший', en: 'The ex' }, noPortrait: true },
+  examiner: { name: { ru: 'Инна Викторовна', en: 'Inna Viktorovna' }, noPortrait: true },
+  sonya: { name: { ru: 'Соня', en: 'Sonya' }, noPortrait: true },
 };
 
 export const RELICS = {
