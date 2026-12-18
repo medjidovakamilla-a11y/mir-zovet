@@ -524,7 +524,7 @@ export const CHAPTER_1 = {
 
     // 5. Город — выбор 4 на карте, женщина у леса во всех ветках
     town: {
-      next: 'night',
+      next: 'evening',
       nodes: [
         bg('town'),
         n('На пороге она останавливается. Свет режет глаза, пахнет влажным камнем и прелыми листьями. Храм стоит на склоне — внизу дома, дым из труб, узкие мостовые. Всё настоящее. И чужое.',
@@ -646,13 +646,112 @@ export const CHAPTER_1 = {
       ],
     },
 
-    // 6. Ночь в келье — выбор 5, амулет, открытие Понимания
+    // 6. Вечер с Нэйлем — выбор 6, реакция и финал зависят от сердец (написано вместе, 18.12.2026)
+    evening: {
+      next: 'night',
+      nodes: [
+        bg('cell'),
+        n('Аделина толкает дверь кельи. На столе горит одна свеча. У окна, спиной к ней, стоит Нэйль.',
+          'Adelina pushes open the door of the cell. A single candle burns on the table. By the window, his back to her, stands Neil.'),
+        n('Он оборачивается.', 'He turns around.'),
+        when((s) => s.flags.neilPromise, [
+          think('Быстро же мы встретились.', 'Well, that was a quick “meet again”.', 'irony'),
+        ]),
+        when((s) => (s.bond?.neil ?? 0) >= 1, [
+          n('Он делает шаг к ней — будто хочет проверить, цела ли она, — и останавливается.',
+            'He takes a step towards her — as if to check she’s in one piece — and stops.'),
+          say('neil', 'Где ты была? Я обошёл весь нижний город. Дважды.',
+            'Where were you? I went through the whole lower town. Twice.', 'anger'),
+          n('Голос резкий. А пальцы сжаты так, что белеют костяшки.',
+            'His voice is sharp. But his fingers are clenched so hard his knuckles are white.'),
+        ], [
+          say('neil', 'Ты ушла из храма. Без разрешения. Без охраны.',
+            'You left the temple. Without permission. Without a guard.', 'anger'),
+          say('neil', 'Храм отвечает за тебя. Если с тобой что-то случится, отвечать будут все. Мирена. Я.',
+            'The temple answers for you. If something happens to you, everyone answers for it. Mirena. Me.', 'cold'),
+        ]),
+        when((s) => s.flags.c4 === 'mercs', [
+          say('neil', 'Тебя видели у наёмников. Ты понимаешь, что они продадут тебя за пару монет?',
+            'You were seen with the mercenaries. Do you understand they’d sell you for a couple of coins?', 'anger'),
+        ]),
+        when((s) => s.flags.c4 === 'walk', [
+          say('neil', 'В городе люди в сером. Они ищут не меня.',
+            'There are people in grey in town. They aren’t looking for me.', 'cold'),
+        ]),
+        when((s) => s.flags.c4 === 'temple', [
+          say('neil', 'Мирена сказала, что ты выходила.', 'Mirena said you went out.'),
+          n('Он смотрит на неё дольше, чем нужно. Но злости в голосе меньше: она вернулась сама.',
+            'He looks at her longer than he needs to. But there’s less anger in his voice: she came back on her own.'),
+        ]),
+        when((s) => s.flags.amulet, [
+          n('Амулет в кармане вдруг становится тяжелее. Нэйль ничего не замечает. Или делает вид.',
+            'The amulet in her pocket suddenly grows heavier. Neil notices nothing. Or pretends not to.'),
+        ]),
+        choice('c6',
+          option('core', '«Мне нужно было убедиться, что этот мир настоящий»',
+            '“I needed to make sure this world is real”', [
+              say('adelina', 'Мне нужно было убедиться, что этот мир настоящий.',
+                'I needed to make sure this world is real.'),
+              n('Он выдыхает. Плечи опускаются — совсем чуть-чуть.', 'He breathes out. His shoulders drop — only a little.'),
+              say('neil', 'Настоящий. К сожалению.', 'It’s real. Unfortunately.', 'warm'),
+              bond('neil', 1),
+            ]),
+          option('limit', '«Я не пленница. Я не просила меня сюда тащить»',
+            '“I’m not a prisoner. I didn’t ask to be dragged here”', [
+              say('adelina', 'Я не пленница. Я не просила меня сюда тащить.',
+                'I’m not a prisoner. I didn’t ask to be dragged here.', 'anger'),
+              n('Он моргает. Кажется, этого он не ждал.', 'He blinks. It seems he didn’t expect that.'),
+              say('neil', 'Нет. Не пленница.', 'No. Not a prisoner.', 'surprise'),
+              say('neil', 'Но и не гостья, которую никто не будет искать.',
+                'But not a guest no one would come looking for, either.'),
+            ]),
+          option('mask', '«Прости. Больше не повторится» — с вежливой улыбкой',
+            '“Sorry. It won’t happen again” — with a polite smile', [
+              say('adelina', 'Прости. Больше не повторится.', 'Sorry. It won’t happen again.'),
+              n('Улыбка выходит ровной, правильной. Слишком правильной.',
+                'The smile comes out even, proper. Too proper.'),
+              say('neil', 'Не обещай того, во что сама не веришь.',
+                'Don’t promise what you don’t believe yourself.', 'cold'),
+              bond('neil', -1),
+            ]),
+        ),
+        when((s) => (s.bond?.neil ?? 0) >= 2, [
+          n('Нэйль молчит. Потом садится на край стола, глядя на свечу, а не на неё.',
+            'Neil is silent. Then he sits on the edge of the table, looking at the candle rather than at her.'),
+          say('neil', 'Мне было пятнадцать. Я ушёл из дома без спроса — на ярмарку в соседнюю деревню.',
+            'I was fifteen. I left home without asking — for the fair in the next village.'),
+          say('neil', 'Когда вернулся… деревни уже не было.', 'When I came back… the village was gone.'),
+          n('Он говорит это просто. Без жалобы. Так говорят о том, что давно отболело — или так и не начало заживать.',
+            'He says it plainly. Without complaint. The way people speak of something that stopped hurting long ago — or never began to heal.'),
+          say('neil', 'Поэтому я не люблю, когда уходят не попрощавшись.',
+            'That’s why I don’t like it when people leave without saying goodbye.', 'warm'),
+          n('Он кладёт на стол хлеб и оставляет свою свечу.', 'He puts bread on the table and leaves his candle.'),
+          say('neil', 'Ты сегодня ничего не ела.', 'You haven’t eaten anything today.', 'warm'),
+          think('Когда-то я тоже не знал, зачем остался жить… Теперь понятно, о чём он.',
+            '“Once I didn’t know why I’d stayed alive either…” Now I understand what he meant.', 'tears'),
+          flag('neilPast'),
+        ], [
+          when((s) => (s.bond?.neil ?? 0) === 1, [
+            n('Он молча кладёт на стол хлеб.', 'Without a word he puts bread on the table.'),
+            say('neil', 'Завтра выйдешь только со мной или с Миреной.',
+              'Tomorrow you go out only with me or with Mirena.', 'cold'),
+          ], [
+            say('neil', 'На рассвете тебя ждут в святилище. Не опаздывай.',
+              'At dawn you’re expected in the sanctuary. Don’t be late.', 'cold'),
+            n('Он уходит. Аделина ждёт щелчка замка — но его нет. Дверь он не запер.',
+              'He leaves. Adelina waits for the click of the lock — but it doesn’t come. He didn’t lock the door.'),
+          ]),
+        ]),
+      ],
+    },
+
+    // 7. Ночь в келье — выбор 5, амулет, открытие Понимания
     night: {
       next: 'end',
       nodes: [
         bg('cell'),
-        n('Она устало выдыхает, прежде чем открыть дверь в одну из комнат. Скидывает обувь, не зажигая свет, и опускается на узкую кровать. Каменные стены хранят прохладу. Ночь здесь кажется особенно тяжёлой, будто сама тьма нависла над крышей храма.',
-          'She lets out a tired breath before opening the door to one of the rooms. Kicks off her shoes without lighting a candle and sinks onto the narrow bed. The stone walls keep the cool. Night here feels especially heavy, as if darkness itself hung over the temple roof.'),
+        n('После его ухода она устало выдыхает. Скидывает обувь, не зажигая второй свечи, и опускается на узкую кровать. Каменные стены хранят прохладу. Ночь здесь кажется особенно тяжёлой, будто сама тьма нависла над крышей храма.',
+          'Once he’s gone, she lets out a tired breath. Kicks off her shoes without lighting a second candle and sinks onto the narrow bed. The stone walls keep the cool. Night here feels especially heavy, as if darkness itself hung over the temple roof.'),
         n('Всё было слишком странно. Мирена, храм, город… Эти наёмники. Что-то в них было фальшивое. Как будто они сами играли в чужую игру и не до конца понимали правила.',
           'It was all too strange. Mirena, the temple, the town… Those mercenaries. Something about them was false. As if they were playing someone else’s game without quite knowing the rules.'),
         when((s) => s.flags.momReplied,
