@@ -80,8 +80,8 @@ export const CHAPTER_1 = {
       next: 'corridor',
       nodes: [
         bg('temple'),
-        n('Вперёд выходит жрец. Худой, чуть сутулый. Лицо жёсткое, словно выточенное из мрамора.',
-          'A priest steps forward. Thin, slightly stooped. His face is hard, as if carved from marble.'),
+        n('Вперёд выходит жрец. Чёрная ряса, серебряный крест, волосы цвета крови. Лицо жёсткое, словно выточенное из мрамора.',
+          'A priest steps forward. A black robe, a silver cross, hair the colour of blood. His face is hard, as if carved from marble.'),
         say('neil', 'Меня зовут Нэйль. Ты в Ларессе. Таких, как ты, здесь называют перешедшими.',
           'My name is Neil. You are in Laress. People like you are called the Crossed.'),
         say('neil', 'Пятый год мы проигрываем войну демонам. Богиня молчит больше ста лет. А месяц назад в Ардале прозвучало новое пророчество.',
