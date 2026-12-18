@@ -1,4 +1,4 @@
-import { STATS } from '../data/meta.js';
+import { STATS, FAVOURITES } from '../data/meta.js';
 import { saveGame } from './state.js';
 
 class Jump {
@@ -60,6 +60,10 @@ export class Runner {
         V.setBackground(node.id);
         break;
       case 'say':
+        if (FAVOURITES[node.who] && !S.met?.[node.who]) {
+          S.met = { ...S.met, [node.who]: true };
+          V.toastCard(node.who);
+        }
         await V.say(node.who, node.text, { thought: node.thought, mood: node.mood });
         break;
       case 'choice': {

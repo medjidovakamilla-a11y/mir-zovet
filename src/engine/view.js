@@ -1,5 +1,5 @@
 import { ui, tr, onLangChange } from '../i18n.js';
-import { STATS, STAT_ORDER, CHARACTERS, RELICS, ACHIEVEMENTS, BACKGROUNDS } from '../data/meta.js';
+import { STATS, STAT_ORDER, CHARACTERS, RELICS, ACHIEVEMENTS, BACKGROUNDS, FAVOURITES, FAVOURITE_ORDER } from '../data/meta.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -55,7 +55,8 @@ export class View {
     this.choiceItems = null;
     this.mapData = null;
     this.panelKind = null;
-    this.panelTab = 'stats';
+    this.panelTab = 'cards';
+    this.cardOpen = null;
 
     this.stage.addEventListener('click', (e) => {
       if (e.target.closest('#hud, #choices, #panel, #map, #overlay, #title, button')) return;
@@ -441,9 +442,9 @@ export class View {
 
     if (this.panelKind === 'journal') {
       const tabs = el('div', 'tabs');
-      for (const tab of ['stats', 'relics', 'achievements']) {
+      for (const tab of ['cards', 'stats', 'relics', 'achievements']) {
         const b = el('button', `tab${this.panelTab === tab ? ' active' : ''}`, ui(tab));
-        b.addEventListener('click', () => { this.panelTab = tab; this.renderPanel(); });
+        b.addEventListener('click', () => { this.panelTab = tab; this.cardOpen = null; this.renderPanel(); });
         tabs.append(b);
       }
       head.append(tabs, close);
@@ -469,7 +470,9 @@ export class View {
   journalBody() {
     const S = this.state;
     const body = el('div', 'panel-body');
-    if (this.panelTab === 'stats') {
+    if (this.panelTab === 'cards') {
+      body.append(this.cardOpen ? this.cardDetail(this.cardOpen) : this.cardGrid(S));
+    } else if (this.panelTab === 'stats') {
       body.append(this.statsList(S));
     } else {
       const ids = this.panelTab === 'relics' ? S.relics : S.achievements;
@@ -486,6 +489,58 @@ export class View {
       }
     }
     return body;
+  }
+
+  // ---------- Character cards ----------
+  cardGrid(S) {
+    const grid = el('div', 'card-grid');
+    for (const id of FAVOURITE_ORDER) {
+      const met = !!S.met?.[id];
+      const card = el(met ? 'button' : 'div', `fav-card${met ? '' : ' locked'}`);
+      card.style.setProperty('--c', FAVOURITES[id].colour);
+      const pic = el('div', 'fav-pic');
+      if (met) {
+        const img = el('img');
+        img.src = `portraits/${id}.png`;
+        img.alt = '';
+        img.onerror = () => img.replaceWith(el('div', 'silhouette'));
+        pic.append(img);
+      } else {
+        pic.append(el('div', 'silhouette'));
+      }
+      card.append(pic, el('div', 'fav-name', met ? tr(CHARACTERS[id].name) : '???'),
+        el('div', 'fav-role', met ? tr(FAVOURITES[id].role) : ui('notMet')));
+      if (met) card.addEventListener('click', () => { this.cardOpen = id; this.renderPanel(); });
+      grid.append(card);
+    }
+    return grid;
+  }
+
+  cardDetail(id) {
+    const f = FAVOURITES[id];
+    const wrap = el('div', 'fav-detail');
+    wrap.style.setProperty('--c', f.colour);
+    const pic = el('div', 'fav-pic big');
+    const img = el('img');
+    img.src = `portraits/${id}.png`;
+    img.alt = '';
+    pic.append(img);
+    const text = el('div', 'fav-text');
+    const back = el('button', 'btn small', `← ${ui('back')}`);
+    back.addEventListener('click', () => { this.cardOpen = null; this.renderPanel(); });
+    text.append(
+      el('div', 'fav-name big', tr(CHARACTERS[id].name)),
+      el('div', 'fav-role', tr(f.role)),
+      el('div', 'fav-quote', `«${tr(f.quote)}»`),
+      el('div', 'fav-bio', tr(f.bio)),
+      back,
+    );
+    wrap.append(pic, text);
+    return wrap;
+  }
+
+  toastCard(id) {
+    this.toast('❦', ui('cardToast'), tr(CHARACTERS[id].name));
   }
 
   // ---------- Effects ----------

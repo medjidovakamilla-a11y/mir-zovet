@@ -54,6 +54,12 @@ export const STAT_ORDER = ['core', 'mask', 'edge', 'limit', 'absence', 'understa
 export const CHARACTERS = {
   adelina: { name: { ru: 'Аделина', en: 'Adelina' } },
   neil: { name: { ru: 'Нэйль', en: 'Neil' } },
+  ardian: { name: { ru: 'Ардиан', en: 'Ardian' } },
+  kailan: { name: { ru: 'Кайлан', en: 'Kailan' } },
+  rein: { name: { ru: 'Рэйн', en: 'Rein' } },
+  lisan: { name: { ru: 'Лисан', en: 'Lisan' } },
+  eirin: { name: { ru: 'Эйрин', en: 'Eirin' } },
+  leia: { name: { ru: 'Лейа', en: 'Leia' } },
   mirena: { name: { ru: 'Сестра Мирена', en: 'Sister Mirena' } },
   hooded: { name: { ru: 'Человек в капюшоне', en: 'Hooded figure' }, noPortrait: true },
   red: { name: { ru: 'Рыжий наёмник', en: 'Red-haired mercenary' } },
@@ -94,3 +100,78 @@ export const BACKGROUNDS = {
   cell: { label: { ru: 'келья, свеча', en: 'cell, candle' }, className: 'bg-cell' },
   map: { label: { ru: 'карта города', en: 'town map' }, className: 'bg-map' },
 };
+
+// Love interests: one card each in the journal. A card opens the first time the
+// character speaks. colour = their signature colour on the black-and-white world.
+export const FAVOURITES = {
+  neil: {
+    colour: '#c8323a',
+    role: { ru: 'Жрец Аквы', en: 'Priest of Aqua' },
+    quote: { ru: 'Богам служат не в алтаре, а в людях.', en: 'The gods are served in people, not at the altar.' },
+    bio: {
+      ru: 'Встречает Аделину у портала. Тихий, но не слабый. Не верит в пророчества, но верит в людей.',
+      en: 'He meets Adelina at the portal. Quiet, but not weak. He does not believe in prophecies, but he believes in people.',
+    },
+  },
+  ardian: {
+    colour: '#e0245e',
+    role: { ru: 'Аристократ при дворе', en: 'A nobleman at court' },
+    quote: { ru: 'Ты уверена, что мир стоит спасения?', en: 'Are you sure the world is worth saving?' },
+    bio: {
+      ru: 'Говорит так, будто каждое слово — изысканный яд. Смертельно опасен, но пьётся легко.',
+      en: 'He speaks as if every word were a refined poison. Deadly, yet so easy to drink.',
+    },
+  },
+  kailan: {
+    colour: '#8fd3ff',
+    role: { ru: 'Наследник трона', en: 'Heir to the throne' },
+    quote: {
+      ru: 'Если хочешь изменить мир — начни с трона. Или с того, кто на нём сидит.',
+      en: 'If you want to change the world, start with the throne. Or with whoever sits on it.',
+    },
+    bio: {
+      ru: 'Стратег и дипломат в золотой клетке: выбор за него всегда делают другие.',
+      en: 'A strategist and diplomat in a golden cage: others always choose for him.',
+    },
+  },
+  rein: {
+    colour: '#ff8a3d',
+    role: { ru: 'Паладин', en: 'Paladin' },
+    quote: { ru: 'Честь — не слово, а образ жизни.', en: 'Honour is not a word. It is a way of life.' },
+    bio: {
+      ru: 'Стальной воин между хаосом и порядком. Не гладит по голове, но скажет правду, даже горькую.',
+      en: 'A warrior of steel between chaos and order. He will not comfort you, but he will tell you the truth, however bitter.',
+    },
+  },
+  lisan: {
+    colour: '#a46bff',
+    role: { ru: 'Верховный алхимик', en: 'High alchemist' },
+    quote: { ru: 'Память — худший из ядов.', en: 'Memory is the worst of poisons.' },
+    bio: {
+      ru: 'Служит монарху, но на деле сам себе хозяин. Соединяет науку и магию.',
+      en: 'He serves the monarch, but in truth answers only to himself. He joins science and magic.',
+    },
+  },
+  eirin: {
+    colour: '#3f9a62',
+    role: { ru: 'Ведьма-отшельница', en: 'Hermit witch' },
+    quote: { ru: 'Ты — их очередной мессия? Не трогай мои вещи.', en: 'You’re their latest messiah? Don’t touch my things.' },
+    bio: {
+      ru: 'Осколок умирающей эпохи. Никому не обязана — и именно поэтому опасна.',
+      en: 'A shard of a dying age. She owes no one anything, and that is exactly why she is dangerous.',
+    },
+  },
+  leia: {
+    colour: '#b9c98f',
+    role: { ru: 'Травница', en: 'Herbalist' },
+    quote: {
+      ru: 'Я знаю 37 способов остановить сердце. И 12 — чтобы заставить его снова биться.',
+      en: 'I know 37 ways to stop a heart. And 12 to make it beat again.',
+    },
+    bio: {
+      ru: 'С виду смешливая деревенская дурочка с настойками. Но взгляд — пугающе проницательный.',
+      en: 'At first glance, a giggling village fool selling tinctures. But her eyes are frighteningly sharp.',
+    },
+  },
+};
+export const FAVOURITE_ORDER = ['neil', 'ardian', 'kailan', 'rein', 'lisan', 'eirin', 'leia'];

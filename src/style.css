@@ -503,6 +503,46 @@ button {
 .item-text { color: var(--ash); font-size: 0.9em; }
 .empty { color: var(--ash); font-style: italic; }
 
+/* ---------- Character cards ---------- */
+.card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1.4); }
+.fav-card {
+  --c: var(--gold);
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 calc(var(--u) * 0.8);
+  background: linear-gradient(180deg, #1b1b1e, #0e0e10);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.fav-card:hover { transform: translateY(-2%); box-shadow: 0 0 calc(var(--u) * 1.6) color-mix(in srgb, var(--c) 35%, transparent); }
+.fav-card.locked { cursor: default; border-color: rgba(231,227,220,0.12); opacity: 0.6; }
+.fav-card.locked:hover { transform: none; box-shadow: none; }
+.fav-pic {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--c) 18%, #26262a), #0e0e10 70%);
+}
+.fav-pic img { width: 100%; height: 133%; object-fit: cover; object-position: top; align-self: flex-start; }
+.fav-pic .silhouette { width: 70%; height: 88%; opacity: 0.5; }
+.fav-name { margin-top: calc(var(--u) * 0.7); font-family: var(--serif-title); font-size: calc(var(--u) * 1.6); color: var(--c); }
+.fav-card.locked .fav-name { color: var(--ash); }
+.fav-role { font-size: calc(var(--u) * 1.05); color: var(--ash); font-style: italic; }
+.fav-detail { --c: var(--gold); display: grid; grid-template-columns: 38% 1fr; gap: calc(var(--u) * 2.4); align-items: start; }
+.fav-pic.big { aspect-ratio: 2 / 3; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.fav-pic.big img { height: 100%; object-fit: contain; object-position: bottom; align-self: auto; }
+.fav-text { display: flex; flex-direction: column; gap: calc(var(--u) * 1); align-items: flex-start; }
+.fav-name.big { font-size: calc(var(--u) * 3); margin: 0; }
+.fav-quote { font-style: italic; font-size: calc(var(--u) * 1.5); border-left: 2px solid var(--c); padding-left: calc(var(--u) * 1.2); }
+.fav-bio { line-height: 1.55; }
+
 .log-row { margin-bottom: calc(var(--u) * 1); }
 .log-name { font-family: var(--serif-title); color: var(--gold); font-size: 0.95em; }
 .log-text { color: #cfcac2; line-height: 1.5; }
