@@ -9,8 +9,9 @@ const NO_MORE_QUESTIONS = { ru: 'Больше вопросов нет', en: 'No 
 
 // Plays scenes node by node. The game is saved at the start of every scene.
 export class Runner {
-  constructor(story, state, view) {
+  constructor(story, state, view, { hasNext = false } = {}) {
     this.story = story;
+    this.hasNext = hasNext;
     this.state = state;
     this.view = view;
     this.stopped = false;
@@ -141,7 +142,12 @@ export class Runner {
       case 'jump':
         throw new Jump(node.to);
       case 'end':
-        await V.showChapterEnd(S, this.story);
+        await V.showChapterEnd(S, this.story, this.hasNext);
+        if (this.hasNext) {
+          S.chapter += 1;
+          S.scene = null;
+          saveGame(S);
+        }
         throw new Jump(null);
       default:
         console.warn('Unknown node', node);

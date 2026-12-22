@@ -9,7 +9,7 @@ import { ui, toggleLang, onLangChange } from './i18n.js';
 import { View } from './engine/view.js';
 import { Runner } from './engine/runner.js';
 import { newState, loadGame, hasSave, clearSave } from './engine/state.js';
-import { CHAPTER_1 } from './story/chapter1.js';
+import { CHAPTERS } from './story/index.js';
 
 const view = new View();
 const title = document.querySelector('#title');
@@ -91,15 +91,19 @@ async function start(state) {
   view.state = state;
   playing = true;
   runner?.stop();
-  const current = new Runner(CHAPTER_1, state, view);
+  const index = Math.min(Math.max((state.chapter ?? 1) - 1, 0), CHAPTERS.length - 1);
+  const chapter = CHAPTERS[index];
+  const current = new Runner(chapter, state, view, { hasNext: index < CHAPTERS.length - 1 });
   runner = current;
   try {
-    await current.play(state.scene ?? CHAPTER_1.start);
+    await current.play(state.scene ?? chapter.start);
   } catch (e) {
     console.error(e);
   }
-  // Back to the title when the chapter ends (unless the player already left).
-  if (runner === current && !current.stopped) showTitle();
+  if (runner !== current || current.stopped) return;
+  // The chapter ended: go on to the next one, or back to the title after the last.
+  if (state.chapter - 1 > index && CHAPTERS[state.chapter - 1]) start(state);
+  else showTitle();
 }
 
 onLangChange(() => {

@@ -382,7 +382,7 @@ export class View {
     });
   }
 
-  showChapterEnd(state, story) {
+  showChapterEnd(state, story, hasNext = false) {
     this.textbox.hidden = true;
     return this.showOverlay((done) => {
       const box = el('div', 'chapter-end');
@@ -391,9 +391,9 @@ export class View {
         el('div', 'end-title', tr(story.title)),
         el('div', 'end-summary', ui('chapterSummary')),
         this.statsList(state),
-        el('div', 'end-soon', ui('comingSoon')),
       );
-      const btn = el('button', 'btn', ui('toMenu'));
+      if (!hasNext) box.append(el('div', 'end-soon', story.soon ? tr(story.soon) : ui('comingSoon')));
+      const btn = el('button', 'btn', hasNext ? ui('nextChapter') : ui('toMenu'));
       btn.addEventListener('click', done);
       box.append(btn);
       return [box];
