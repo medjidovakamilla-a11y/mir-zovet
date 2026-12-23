@@ -44,10 +44,10 @@ export const CHAPTER_2 = {
           n('Телефон в кармане: 2%, связи нет. Последнее сообщение от мамы так и висит на экране. Аделина выключает телефон — сберечь заряд. Зачем, она сама не знает.',
             'The phone in her pocket: 2%, no signal. Mum’s last message still sits on the screen. Adelina switches the phone off to save the battery. Why, she doesn’t know herself.'),
         ]),
-        when((s) => s.flags.neilPast, [
+        when((s) => s.flags.neilCandle, [
           n('На столе — его свеча, догоревшая до конца, и корка хлеба.',
             'On the table is his candle, burnt right down, and a crust of bread.'),
-          think('Он правда остался бы, если бы я попросила?', 'Would he really have stayed if I’d asked?'),
+          think('Злой, колючий — и всё-таки оставил свет. Кто ты такой, отец Нэйль?', 'Cross and prickly — and still he left me a light. Who are you, Father Neil?'),
         ], [
           when((s) => (s.bond?.neil ?? 0) <= 0, [
             n('Дверь так и не заперта.', 'The door is still unlocked.'),
@@ -60,7 +60,10 @@ export const CHAPTER_2 = {
         ]),
         n('Стук. В дверь заглядывает Мирена с охапкой серой ткани. Сияет.',
           'A knock. Mirena peeks in with an armful of grey cloth. She’s beaming.'),
-        say('mirena', 'Доброе утро, госпожа герой! Сегодня испытание.', 'Good morning, lady hero! The trial is today.'),
+        say('mirena', 'Доброе утро, госпожа герой!', 'Good morning, lady hero!'),
+        say('mirena', 'Ты слышала ночью? Вода в чаше стала красной. А к рассвету — снова прозрачная. Мать Ильва велела никому не говорить.',
+          'Did you hear in the night? The water in the bowl turned red. And by dawn it was clear again. Mother Ilva told us not to tell anyone.', 'fear'),
+        say('mirena', 'Сегодня испытание.', 'The trial is today.'),
         when((s) => s.flags.miraSilent, [
           say('mirena', 'А я никому не сказала, куда ты ушла. До самого вечера!', 'And I didn’t tell anyone where you went. Right till evening!'),
           n('Она говорит это с гордостью. Будто ужин, которого её лишили, того стоил.',
