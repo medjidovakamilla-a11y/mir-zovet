@@ -2,18 +2,18 @@
 // Выборы главы 2 записываются под именами ch2_*, чтобы не путаться с c1–c6 главы 1.
 
 import {
-  bg, n, say, think, choice, option, when, end,
+  bg, n, say, think, choice, option, onlyIf, when, stat, flag, fx, pause, end,
 } from '../engine/dsl.js';
 
 export const CHAPTER_2 = {
   title: { ru: 'Глава 2. Испытание водой', en: 'Chapter 2. Trial by Water' },
-  soon: { ru: 'Следующая сцена — «Святилище» — пишется', en: 'The next scene, “The Sanctuary”, is being written' },
+  soon: { ru: 'Следующая сцена — «Приезд Рэйна» — пишется', en: 'The next scene, “Rein Arrives”, is being written' },
   start: 'dawn',
   scenes: {
     // 1. Рассвет в келье — выбор 1 (одежда)
     dawn: {
       title: { ru: 'Глава 2\nИспытание водой', en: 'Chapter 2\nTrial by Water' },
-      next: 'end',
+      next: 'sanctuary',
       nodes: [
         bg('cell'),
         when((s) => s.flags.c5 === 'core', [
@@ -82,6 +82,87 @@ export const CHAPTER_2 = {
         n('Коридор. Колокол бьёт один раз.', 'The corridor. A bell tolls once.'),
         say('mirena', 'Это за тобой.', 'That’s for you.'),
         n('Аделина идёт к святилищу.', 'Adelina walks towards the sanctuary.'),
+      ],
+    },
+
+    // 2. Святилище — испытание чашей, выбор 2
+    sanctuary: {
+      next: 'end',
+      nodes: [
+        bg('corridor'),
+        when((s) => s.flags.missedProphecy, [
+          n('У двери святилища двое жрецов. Шепчутся и не замечают её.',
+            'Two priests stand at the sanctuary door. They’re whispering and don’t notice her.'),
+          say('priest', '…сказано, что она откроет дверь мраку.', '…it is said that she will open the door to the dark.'),
+          say('priest2', 'Не «откроет», а «войдёт». И один из них падёт.', 'Not “open” — “enter”. And one of them will fall.'),
+          say('priest', 'Кто «один»? Она или Король?', 'Which “one”? Her, or the King?'),
+          n('Они замечают её и замолкают.', 'They notice her and fall silent.'),
+          think('Отлично. Меня тут обсуждают, как прогноз погоды на конец света.',
+            'Great. They discuss me like a weather forecast for the end of the world.', 'irony'),
+        ]),
+        bg('altar'),
+        n('Круглый зал. Свет падает сверху, сквозь отверстие в куполе.',
+          'A round hall. Light falls from above, through an opening in the dome.'),
+        n('В центре — каменная чаша с водой из Источника. Вокруг неё полукругом стоят жрецы.',
+          'In the centre is a stone bowl of water from the Source. The priests stand around it in a half-circle.'),
+        n('Впереди — седая женщина, прямая, как свеча. Глаза человека, который давно не ждёт чудес.',
+          'In front is a grey-haired woman, straight as a candle. The eyes of someone who stopped expecting miracles long ago.'),
+        think('Мать Ильва. Даже без представления понятно.', 'Mother Ilva. No introduction needed.'),
+        when((s) => s.flags.ch2_clothes === 'mask', [
+          say('ilva', 'Хорошо. Ты понимаешь, где находишься.', 'Good. You understand where you are.'),
+        ]),
+        when((s) => s.flags.ch2_clothes === 'core', [
+          n('Ильва медленно оглядывает её брюки.', 'Ilva slowly looks over her trousers.'),
+          say('ilva', 'Странные одежды. Впрочем, перешедшим простительно.', 'Strange clothes. Still, those who cross over are forgiven.'),
+        ]),
+        when((s) => s.flags.ch2_clothes === 'understanding', [
+          n('Взгляд Ильвы задерживается на крестике. Потом медленно переходит на Нэйля.',
+            'Ilva’s gaze lingers on the cross. Then it slowly moves to Neil.'),
+          n('Нэйль бледнеет.', 'Neil goes pale.'),
+          think('Так. Кажется, я только что кого-то подставила.', 'Right. I think I just got someone in trouble.', 'fear'),
+        ]),
+        n('Нэйль стоит у стены, в тени.', 'Neil stands by the wall, in the shadow.'),
+        when((s) => (s.bond?.neil ?? 0) >= 1, [
+          n('Он едва заметно кивает ей. Губы шевелятся беззвучно: «Ты справишься».',
+            'He gives her a barely visible nod. His lips move without a sound: “You’ll manage.”'),
+        ], [
+          n('Он смотрит мимо неё.', 'He looks past her.'),
+        ]),
+        say('ilva', 'Положи ладони на края чаши. Вода узнает ту, кого ждала.',
+          'Place your palms on the rim of the bowl. The water will know the one it has waited for.'),
+        n('Камень холодный. Аделина ждёт.', 'The stone is cold. Adelina waits.'),
+        pause(900),
+        n('Вода не двигается. Ни ряби, ни света.', 'The water doesn’t move. Not a ripple, not a glimmer.'),
+        n('Жрецы переглядываются. Кто-то шепчет.', 'The priests exchange glances. Someone whispers.'),
+        say('ilva', 'Вода молчит. Как и богиня.', 'The water is silent. Like the goddess.'),
+        choice('ch2_trial',
+          option('mask', 'Я чувствую тепло… Вода меня узнала', 'I feel warmth… The water knows me', [
+            n('Жрецы облегчённо выдыхают. Кто-то даже улыбается.', 'The priests sigh with relief. Someone even smiles.'),
+            say('ilva', 'Правда?', 'Truly?'),
+            n('Аделина выдерживает её взгляд.', 'Adelina holds her gaze.'),
+            n('Нэйль смотрит на неё долго. Он верит поступкам, а не словам.',
+              'Neil looks at her for a long time. He believes deeds, not words.'),
+          ]),
+          option('core', 'Я не ваша героиня. Вода это знает, и я тоже', 'I’m not your heroine. The water knows it, and so do I', [
+            n('По залу проходит ропот.', 'A murmur runs through the hall.'),
+            say('ilva', 'Честность. Редкая вещь в этих стенах.', 'Honesty. A rare thing within these walls.'),
+          ]),
+          onlyIf((s) => s.flags.amulet, option('limit', 'Опустить руки в воду', 'Plunge her hands into the water', [
+            n('Амулет в кармане вспыхивает жаром. Раньше, чем она успевает подумать, ладони уходят под воду.',
+              'The amulet in her pocket flares hot. Before she can think, her hands slip under the water.'),
+            say('priest', 'Нельзя!..', 'You mustn’t!..'),
+            stat('distortion', 1, { silent: true }),
+            flag('waterDark'),
+            fx('flicker'),
+            n('Вода чернеет, как чернила. Свечи гаснут разом.', 'The water turns black as ink. The candles go out all at once.'),
+            say('ilva', 'Довольно!', 'Enough!'),
+            n('Тишина. Потом — очень тихо:', 'Silence. Then, very quietly:'),
+            say('ilva', 'Такого не было сто лет.', 'This hasn’t happened in a hundred years.'),
+          ])),
+        ),
+        say('ilva', 'Испытание не окончено. Из столицы едет паладин. Пусть решает церковь.',
+          'The trial is not over. A paladin is riding from the capital. Let the Church decide.'),
+        n('Со двора доносится стук копыт.', 'From the courtyard comes the sound of hooves.'),
       ],
     },
 

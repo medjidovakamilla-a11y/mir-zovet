@@ -68,8 +68,9 @@ export class Runner {
         await V.say(node.who, node.text, { thought: node.thought, mood: node.mood });
         break;
       case 'choice': {
-        const i = await V.choose(node.options.map((o) => ({ text: o.text })));
-        const opt = node.options[i];
+        const shown = node.options.filter((o) => !o.test || o.test(S));
+        const i = await V.choose(shown.map((o) => ({ text: o.text })));
+        const opt = shown[i];
         if (node.record) S.flags[node.record] = opt.stat ?? null;
         if (opt.stat) this.addStat(opt.stat);
         await this.run(opt.then);

@@ -63,6 +63,8 @@ export const CHARACTERS = {
   mirena: { name: { ru: 'Сестра Мирена', en: 'Sister Mirena' } },
   novice: { name: { ru: 'Послушница', en: 'Novice' }, portrait: 'mirena' },
   ilva: { name: { ru: 'Мать Ильва', en: 'Mother Ilva' } },
+  priest: { name: { ru: 'Жрец', en: 'Priest' }, noPortrait: true },
+  priest2: { name: { ru: 'Второй жрец', en: 'Second priest' }, noPortrait: true },
   stranger: { name: { ru: 'Незнакомец', en: 'Stranger' }, portrait: 'neil' },
   hooded: { name: { ru: 'Человек в капюшоне', en: 'Hooded figure' }, noPortrait: true },
   red: { name: { ru: 'Рыжий наёмник', en: 'Red-haired mercenary' } },

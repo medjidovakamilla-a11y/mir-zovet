@@ -8,6 +8,7 @@
 //   moods: Adelina — irony, fear, anger, tears, shock; Neil — cold, warm, anger, surprise
 //   choice('c1', option(...), ...)        a choice; 'c1' remembers which trait was picked
 //   option('core', 'Текст', 'Text', [...])  one option: trait +1, then the nodes inside run
+//   onlyIf(s => s.flags.amulet, option(...))  an option shown only when the test passes
 //   questions({...})                      a menu of questions (see chapter1.js)
 //   map({...})                            the town map with clickable points
 //   when(state => ..., [...], [...])      branch on traits / flags
@@ -23,6 +24,8 @@ export const think = (ru, en, mood) => ({ type: 'say', who: 'adelina', thought: 
 
 export const choice = (record, ...options) => ({ type: 'choice', record, options });
 export const option = (stat, ru, en, then = []) => ({ stat, text: { ru, en }, then });
+// onlyIf(s => s.flags.amulet, option(...)) — the option is shown only when the test passes
+export const onlyIf = (test, opt) => ({ ...opt, test });
 
 export const questions = (cfg) => ({ type: 'questions', ...cfg });
 export const ask = (id, ru, en, then = []) => ({ id, text: { ru, en }, then });
