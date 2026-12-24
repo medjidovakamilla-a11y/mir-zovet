@@ -48,14 +48,25 @@ function renderTitle() {
   const menu = document.createElement('div');
   menu.className = 'title-menu';
 
-  if (hasSave()) menu.append(menuButton(ui('continue'), () => start(loadGame())));
-  menu.append(menuButton(confirmNew ? ui('newGameConfirm') : ui('newGame'), () => {
-    if (hasSave() && !confirmNew) { confirmNew = true; renderTitle(); return; }
-    confirmNew = false;
-    clearSave();
-    start(newState());
-  }));
-  menu.append(menuButton(ui('language'), () => toggleLang()));
+  const startNew = () => { confirmNew = false; clearSave(); start(newState()); };
+  if (confirmNew) {
+    // A clear question with two answers, so the first click never looks like nothing happened.
+    const ask = document.createElement('div');
+    ask.className = 'title-ask';
+    ask.textContent = ui('newGameConfirm');
+    menu.append(
+      ask,
+      menuButton(ui('newGameYes'), startNew),
+      menuButton(ui('newGameNo'), () => { confirmNew = false; renderTitle(); }),
+    );
+  } else {
+    if (hasSave()) menu.append(menuButton(ui('continue'), () => start(loadGame())));
+    menu.append(menuButton(ui('newGame'), () => {
+      if (hasSave()) { confirmNew = true; renderTitle(); return; }
+      startNew();
+    }));
+    menu.append(menuButton(ui('language'), () => toggleLang()));
+  }
 
   const note = document.createElement('div');
   note.className = 'title-note';

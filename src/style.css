@@ -657,3 +657,12 @@ button {
 }
 
 .fav-hearts { color: var(--c); letter-spacing: 0.25em; font-size: 1.15rem; margin: 0.4rem 0 0.2rem; }
+
+/* The "start over?" question on the title screen. */
+.title-ask {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  color: #e8c98a;
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+}
