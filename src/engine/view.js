@@ -29,6 +29,15 @@ function probe(url) {
   return imageCache.get(url);
 }
 
+// Portraits that exist, loaded in the background at the start so faces never flash as silhouettes.
+const PRELOAD = [
+  'adelina', 'adelina-anger', 'adelina-tears', 'adelina-fear', 'adelina-closed', 'adelina-shock',
+  'adelina-robe', 'adelina-robe-cross', 'neil', 'neil-anger', 'mirena', 'ilva', 'red', 'girl', 'beard',
+];
+export function preloadPortraits() {
+  PRELOAD.forEach((id, i) => setTimeout(() => probe(`portraits/${id}.png`), i * 150));
+}
+
 // Everything the player sees: background, text box, choices, map, panels.
 export class View {
   constructor() {

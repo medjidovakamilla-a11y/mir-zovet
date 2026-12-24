@@ -6,7 +6,7 @@ import '@fontsource/lora/400-italic.css';
 import './style.css';
 
 import { ui, toggleLang, onLangChange } from './i18n.js';
-import { View } from './engine/view.js';
+import { View, preloadPortraits } from './engine/view.js';
 import { Runner } from './engine/runner.js';
 import { newState, loadGame, hasSave, clearSave } from './engine/state.js';
 import { CHAPTERS } from './story/index.js';
@@ -124,6 +124,7 @@ onLangChange(() => {
 
 renderHud();
 showTitle();
+preloadPortraits();
 
 // For testing in the browser console.
 window.__mir = { view };
