@@ -148,12 +148,38 @@ export class View {
     }
     const pid = c.portrait ?? id; // e.g. the unnamed 'stranger' already shows Neil's face
     const slot = pid === 'adelina' ? this.slots.left : this.slots.right;
-    const key = `${pid}|${mood ?? ''}`;
-    if (slot.dataset.key !== key) this.fillSlot(slot, pid, mood, key);
+    const dress = pid === 'adelina' ? (this.state?.outfit ?? '') : '';
+    const key = `${pid}|${dress}|${mood ?? ''}`;
+    if (slot.dataset.key !== key) this.fillSlot(slot, pid, mood, key, dress);
     Object.values(this.slots).forEach((s) => s.classList.toggle('dim', s !== slot));
   }
 
-  fillSlot(slot, id, mood, key) {
+  // Adelina changed clothes while on screen: redraw her at once in the new outfit.
+  refreshPortrait(id) {
+    const slot = id === 'adelina' ? this.slots.left : this.slots.right;
+    if (slot.hidden || slot.dataset.id !== id) return;
+    const [, , mood] = (slot.dataset.key ?? '').split('|');
+    const dress = this.state?.outfit ?? '';
+    this.fillSlot(slot, id, mood || null, `${id}|${dress}|${mood ?? ''}`, dress);
+  }
+
+  // Pictures to try, best first: outfit + mood, outfit, (robe for robe-cross), mood, plain.
+  portraitUrls(id, mood, dress) {
+    const bases = [];
+    if (dress) {
+      bases.push(`${id}-${dress}`);
+      if (dress.includes('-')) bases.push(`${id}-${dress.split('-')[0]}`);
+    }
+    bases.push(id);
+    const urls = [];
+    for (const b of bases) {
+      if (mood) urls.push(`portraits/${b}-${mood}.png`);
+      urls.push(`portraits/${b}.png`);
+    }
+    return urls;
+  }
+
+  fillSlot(slot, id, mood, key, dress = '') {
     const sameCharacter = slot.dataset.id === id;
     slot.dataset.key = key;
     slot.dataset.id = id;
@@ -164,16 +190,28 @@ export class View {
       void slot.offsetWidth;
       slot.classList.add('enter');
     }
-    const urls = mood ? [`portraits/${id}-${mood}.png`, `portraits/${id}.png`] : [`portraits/${id}.png`];
+    const urls = this.portraitUrls(id, mood, dress);
     (async () => {
       for (const url of urls) {
         // eslint-disable-next-line no-await-in-loop
         if (await probe(url)) {
           if (slot.dataset.key !== key) return;
+          const old = slot.querySelector('img:last-of-type');
+          if (old && old.getAttribute('src') === url) return;
           const img = el('img');
           img.src = url;
           img.alt = '';
-          slot.replaceChildren(img);
+          if (sameCharacter && old) {
+            // A change of face: the new expression fades in over the old one.
+            img.className = 'mood-in';
+            img.addEventListener('animationend', () => {
+              slot.querySelectorAll('img').forEach((o) => { if (o !== img) o.remove(); });
+              img.className = '';
+            }, { once: true });
+            slot.append(img);
+          } else {
+            slot.replaceChildren(img);
+          }
           return;
         }
       }
@@ -201,9 +239,10 @@ export class View {
   }
 
   // ---------- Text ----------
-  say(who, text, { thought = false, mood = null } = {}) {
+  say(who, text, { thought = false, mood = null, focus = null } = {}) {
     this.current = { who, text, thought };
-    this.showPortrait(thought ? 'adelina' : who, mood);
+    // focus: narration that keeps one face lit, e.g. «Она закрывает глаза» with eyes shut
+    this.showPortrait(thought ? 'adelina' : (who ?? focus), mood);
     this.log.push(this.current);
     if (this.log.length > 300) this.log.shift();
     this.textbox.hidden = false;
@@ -256,10 +295,11 @@ export class View {
   }
 
   // ---------- Choices ----------
-  choose(items) {
+  choose(items, { fateful = false } = {}) {
     if (this.typing) this.finishTyping();
     this.nextMark.classList.remove('show');
     this.choiceItems = items;
+    this.choiceFateful = fateful;
     return new Promise((resolve) => {
       this.choiceResolve = (i) => {
         this.choiceItems = null;
@@ -274,12 +314,19 @@ export class View {
 
   renderChoices() {
     if (!this.choiceItems) return;
-    this.choices.replaceChildren(...this.choiceItems.map((item, i) => {
+    const buttons = this.choiceItems.map((item, i) => {
       const b = el('button', `choice${item.exit ? ' exit' : ''}`);
       b.append(el('span', 'choice-num', String(i + 1)), el('span', 'choice-text', tr(item.text)));
       b.addEventListener('click', () => this.choiceResolve(i));
       return b;
-    }));
+    });
+    const warn = this.choiceFateful
+      ? [el('div', 'choice-warn', tr({
+        ru: 'Выбирайте с умом: от этого зависит дальнейшая судьба героини.',
+        en: 'Choose wisely: the heroine’s fate depends on it.',
+      }))]
+      : [];
+    this.choices.replaceChildren(...warn, ...buttons);
   }
 
   // ---------- Map ----------

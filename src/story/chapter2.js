@@ -2,8 +2,10 @@
 // Выборы главы 2 записываются под именами ch2_*, чтобы не путаться с c1–c6 главы 1.
 
 import {
-  bg, n, say, think, choice, option, onlyIf, when, stat, flag, fx, pause, end,
+  bg, n, say, think, choice, option, onlyIf, when, stat, flag, fx, pause, end, act, fateful, outfit,
 } from '../engine/dsl.js';
+
+const replied = (s) => !!s.flags.momReplied;
 
 export const CHAPTER_2 = {
   title: { ru: 'Глава 2. Испытание водой', en: 'Chapter 2. Trial by Water' },
@@ -35,14 +37,31 @@ export const CHAPTER_2 = {
         n('На секунду — всего на одну — ей кажется, что она дома и сейчас мама крикнет: «Адель, завтрак!»',
           'For a second — just one — she thinks she’s at home and Mum is about to shout: “Adel, breakfast!”'),
         n('Никто не кричит.', 'No one shouts.'),
+        when(replied, [
+          think('«Люблю. Позвоню после». Я обещала. Значит, надо найти дорогу назад. Хотя бы чтобы позвонить.',
+            '“Love you. I’ll call after.” I promised. So I have to find the way back. If only to make that call.'),
+        ], [
+          act('adelina', 'closed', 'Глаза опухли после ночи. Голова тяжёлая, как после температуры.',
+            'Her eyes are swollen from the night. Her head is heavy, as if after a fever.'),
+          think('Даже если я найду дорогу домой — что я ей скажу? «Прости, я решила ответить потом»?',
+            'Even if I find the way home — what do I tell her? “Sorry, I decided to reply later”?', 'tears'),
+        ]),
         when((s) => s.flags.phoneTried, [
           n('Телефон: 2%, связи нет. Под маминым «Позвони сразу после ❤️» — её собственное «Мам, со мной всё хорошо». И красный значок: «Не доставлено».',
             'The phone: 2%, no signal. Under Mum’s “Call me right after ❤️” is her own “Mum, I’m fine”. And a red icon: “Not delivered”.'),
           think('Может, и хорошо, что не доставлено. Это была бы неправда.', 'Maybe it’s good it wasn’t delivered. It would have been a lie.', 'tears'),
           n('Аделина выключает телефон.', 'Adelina switches the phone off.'),
         ], [
-          n('Телефон в кармане: 2%, связи нет. Последнее сообщение от мамы так и висит на экране. Аделина выключает телефон — сберечь заряд. Зачем, она сама не знает.',
-            'The phone in her pocket: 2%, no signal. Mum’s last message still sits on the screen. Adelina switches the phone off to save the battery. Why, she doesn’t know herself.'),
+          when((s) => s.flags.phone === 'edge', [
+            n('Телефон всю ночь пролежал выключенным. Она включает его ровно на секунду: одиннадцать процентов, связи нет, мамино «Позвони сразу после ❤️».',
+              'The phone lay switched off all night. She turns it on for exactly one second: eleven per cent, no signal, Mum’s “Call me right after ❤️”.'),
+            n('И снова выключает. Одиннадцать процентов — как глоток воды в пустыне. Его надо беречь.',
+              'And switches it off again. Eleven per cent is like a sip of water in a desert. It has to last.'),
+          ], [
+            n('Телефон в кармане: 2%, связи нет. Всю ночь он искал сеть и почти умер. Последнее сообщение от мамы так и висит на экране.',
+              'The phone in her pocket: 2%, no signal. It searched for a network all night and nearly died. Mum’s last message still sits on the screen.'),
+            think('Надо было выключить его ещё вчера. Ещё одно «потом».', 'I should have switched it off yesterday. Another “later”.', 'anger'),
+          ]),
         ]),
         when((s) => s.flags.neilCandle, [
           n('На столе — его свеча, догоревшая до конца, и корка хлеба.',
@@ -61,6 +80,21 @@ export const CHAPTER_2 = {
         n('Стук. В дверь заглядывает Мирена с охапкой серой ткани. Сияет.',
           'A knock. Mirena peeks in with an armful of grey cloth. She’s beaming.'),
         say('mirena', 'Доброе утро, госпожа герой!', 'Good morning, lady hero!'),
+        when((s) => s.flags.c3 === 'mask', [
+          say('mirena', 'Я всю ночь молилась, чтобы у тебя всё получилось. Ты же обещала — со всем разберёшься!',
+            'I prayed all night for it to go well for you. You promised — you’d handle everything!'),
+          think('Обещала. Вчера. Языком. Зачем я это ляпнула?', 'I did promise. Yesterday. With my mouth. Why did I say that?', 'fear'),
+        ]),
+        when((s) => s.flags.c3 === 'core', [
+          say('mirena', 'Я помню, ты сказала, что ты не героиня. Я всё равно за тебя молилась.',
+            'I remember you said you’re not a heroine. I prayed for you anyway.'),
+          think('Её не переубедить. И почему-то от этого теплее.', 'There’s no talking her out of it. And somehow that’s warming.'),
+        ]),
+        when((s) => s.flags.c3 === 'understanding', [
+          say('mirena', 'Я думала про твой вопрос. Почему я уверена. Наверное… мне просто очень нужно, чтобы кто-то пришёл.',
+            'I thought about your question. Why I’m so sure. I think… I just really need someone to come.'),
+          think('Честно. Честнее, чем вся их Песнь Воды.', 'Honest. More honest than their whole Song of Water.'),
+        ]),
         say('mirena', 'Ты слышала ночью? Вода в чаше стала красной. А к рассвету — снова прозрачная. Мать Ильва велела никому не говорить.',
           'Did you hear in the night? The water in the bowl turned red. And by dawn it was clear again. Mother Ilva told us not to tell anyone.', 'fear'),
         say('mirena', 'Сегодня испытание.', 'The trial is today.'),
@@ -74,6 +108,9 @@ export const CHAPTER_2 = {
           'A novice’s robe lands on the bed: plain, grey, with Aqua’s water drop at the collar.'),
         choice('ch2_clothes',
           option('mask', 'Надеть рясу', 'Put on the robe', [
+            outfit('robe'),
+            act('adelina', null, 'Грубая шерсть колется и пахнет чужим мылом. В мутном оконном стекле — незнакомая послушница с её лицом.',
+              'The rough wool itches and smells of someone else’s soap. In the cloudy window glass, a stranger in a novice’s robe wears her face.'),
             think('Хотят видеть героиню — увидят. Костюм выдали, роль тоже.',
               'They want to see a heroine — they’ll see one. They handed me the costume, and the part.', 'irony'),
             say('mirena', 'Ты как настоящая сестра!', 'You look like a real sister!'),
@@ -85,6 +122,9 @@ export const CHAPTER_2 = {
               'Great. Let someone here be surprised besides me for once.', 'irony'),
           ]),
           option('understanding', 'Надеть рясу, но крестик оставить поверх', 'Put on the robe, but wear her cross over it', [
+            outfit('robe-cross'),
+            act('adelina', null, 'Ряса колется и пахнет чужим мылом. Аделина вытаскивает цепочку поверх ворота. Серебряный крестик ложится на серую шерсть.',
+              'The robe itches and smells of someone else’s soap. Adelina pulls the chain out over the collar. The silver cross settles on the grey wool.'),
             n('Мирена замирает, глядя на крестик.', 'Mirena freezes, staring at the cross.'),
             say('mirena', 'У отца Нэйля такой же…', 'Father Neil has one just like it…'),
             say('mirena', 'Только не говори матери Ильве. Здесь носят каплю, а не крест.',
@@ -143,12 +183,19 @@ export const CHAPTER_2 = {
         ]),
         say('ilva', 'Положи ладони на края чаши. Вода узнает ту, кого ждала.',
           'Place your palms on the rim of the bowl. The water will know the one it has waited for.'),
-        n('Камень холодный. Аделина ждёт.', 'The stone is cold. Adelina waits.'),
+        act('adelina', 'closed', 'Камень холодный. Аделина закрывает глаза и ждёт.', 'The stone is cold. Adelina closes her eyes and waits.'),
         pause(900),
         n('Вода не двигается. Ни ряби, ни света.', 'The water doesn’t move. Not a ripple, not a glimmer.'),
         n('Жрецы переглядываются. Кто-то шепчет.', 'The priests exchange glances. Someone whispers.'),
         say('ilva', 'Вода молчит. Как и богиня.', 'The water is silent. Like the goddess.'),
-        choice('ch2_trial',
+        when(replied, [
+          think('Мама бы сказала: «Ты всё знаешь, я верю». Ладно, мам. Держусь.',
+            'Mum would say: “You know it all, I believe in you.” All right, Mum. I’m holding on.'),
+        ], [
+          think('Конечно, молчит. Даже вода знает, кто я. Та, что «ответит потом».',
+            'Of course it’s silent. Even the water knows who I am. The one who’ll “reply later”.', 'tears'),
+        ]),
+        fateful(choice('ch2_trial',
           option('mask', 'Я чувствую тепло… Вода меня узнала', 'I feel warmth… The water knows me', [
             n('Жрецы облегчённо выдыхают. Кто-то даже улыбается.', 'The priests sigh with relief. Someone even smiles.'),
             say('ilva', 'Правда?', 'Truly?'),
@@ -170,9 +217,24 @@ export const CHAPTER_2 = {
             n('Вода чернеет, как чернила. Свечи гаснут разом.', 'The water turns black as ink. The candles go out all at once.'),
             say('ilva', 'Довольно!', 'Enough!'),
             n('Тишина. Потом — очень тихо:', 'Silence. Then, very quietly:'),
-            say('ilva', 'Такого не было сто лет.', 'This hasn’t happened in a hundred years.'),
+            say('ilva', 'Такого не было сто лет.', 'This hasn’t happened in a hundred years.', 'fear'),
+            act('adelina', 'shock', 'Руки мокрые до локтей. Вода с них капает чёрная, как смола.',
+              'Her arms are wet to the elbows. The water dripping from them is black as pitch.'),
           ])),
-        ),
+        )),
+        when((s) => s.flags.ch2_trial === 'mask', [
+          say('ilva', 'Запомни, девочка: паладины чуют ложь, как собаки — кровь.', 'Remember, girl: paladins smell a lie the way dogs smell blood.', 'cold'),
+          think('Прекрасно. Минус одна стратегия.', 'Wonderful. One strategy down.', 'fear'),
+          flag('liedToWater'),
+        ]),
+        when((s) => s.flags.ch2_trial === 'core', [
+          when((s) => (s.bond?.neil ?? 0) >= 1, [
+            n('Нэйль у стены едва заметно выдыхает. Кажется, он ждал именно этого.', 'By the wall, Neil lets out a barely audible breath. It seems he was waiting for exactly this.'),
+          ], [
+            n('Нэйль у стены не шевелится. Но впервые смотрит прямо на неё.', 'By the wall, Neil doesn’t move. But for the first time he looks straight at her.'),
+          ]),
+          flag('honestTrial'),
+        ]),
         say('ilva', 'Испытание не окончено. Из столицы едет паладин. Пусть решает церковь.',
           'The trial is not over. A paladin is riding from the capital. Let the Church decide.'),
         n('Со двора доносится стук копыт.', 'From the courtyard comes the sound of hooves.'),

@@ -65,11 +65,15 @@ export class Runner {
           S.met = { ...S.met, [node.who]: true };
           V.toastCard(node.who);
         }
-        await V.say(node.who, node.text, { thought: node.thought, mood: node.mood });
+        await V.say(node.who, node.text, { thought: node.thought, mood: node.mood, focus: node.focus });
+        break;
+      case 'outfit':
+        S.outfit = node.id;
+        V.refreshPortrait('adelina');
         break;
       case 'choice': {
         const shown = node.options.filter((o) => !o.test || o.test(S));
-        const i = await V.choose(shown.map((o) => ({ text: o.text })));
+        const i = await V.choose(shown.map((o) => ({ text: o.text })), { fateful: node.fateful });
         const opt = shown[i];
         if (node.record) S.flags[node.record] = opt.stat ?? null;
         if (opt.stat) this.addStat(opt.stat);

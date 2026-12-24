@@ -83,6 +83,8 @@ button {
 .portrait.enter { animation: portrait-in 0.6s ease both; }
 @keyframes portrait-in { from { opacity: 0; transform: translateY(2%); } to { opacity: 1; transform: none; } }
 .portrait img { height: 100%; width: 100%; object-fit: contain; object-position: bottom; }
+.portrait img.mood-in { position: absolute; inset: 0; animation: mood-in 0.35s ease both; }
+@keyframes mood-in { from { opacity: 0; } to { opacity: 1; } }
 .silhouette { position: relative; width: 62%; height: 92%; opacity: 0.9; }
 .silhouette::before {
   content: '';
@@ -350,6 +352,19 @@ button {
   font-size: 0.9em;
 }
 .choice.exit { border-style: dashed; color: var(--ash); }
+.choice-warn {
+  align-self: center;
+  margin-bottom: calc(var(--u) * 0.4);
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.6);
+  border: 1px solid var(--gold);
+  background: rgba(30,22,10,0.9);
+  color: var(--gold);
+  font-family: var(--serif-title);
+  letter-spacing: 0.04em;
+  text-align: center;
+  animation: rise 0.35s ease both;
+}
+.choice-warn ~ .choice:nth-child(2) { animation-delay: 0.12s; }
 
 /* ---------- Map ---------- */
 #map { position: absolute; inset: 0; z-index: 6; }

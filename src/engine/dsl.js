@@ -5,7 +5,10 @@
 //   say('neil', 'Реплика', 'Line')        a character speaks
 //   say('neil', 'Реплика', 'Line', 'anger')   …with a mood: shows portraits/neil-anger.png
 //   think('Мысль', 'Thought', 'irony')    Adelina's inner voice (italic), mood optional
-//   moods: Adelina — irony, fear, anger, tears, shock; Neil — cold, warm, anger, surprise
+//   act('adelina', 'closed', 'Она закрывает глаза.', 'She closes her eyes.')  narration + that face
+//   moods: Adelina — irony, fear, anger, tears, shock, closed (eyes shut); Neil — cold, warm, anger, surprise
+//   fateful(choice(...))                  the same choice with a «choose wisely» plaque above it
+//   outfit('robe')                        Adelina changes clothes: portraits/adelina-robe(-<mood>).png; outfit(null) back
 //   choice('c1', option(...), ...)        a choice; 'c1' remembers which trait was picked
 //   option('core', 'Текст', 'Text', [...])  one option: trait +1, then the nodes inside run
 //   onlyIf(s => s.flags.amulet, option(...))  an option shown only when the test passes
@@ -20,12 +23,17 @@
 export const bg = (id) => ({ type: 'bg', id });
 export const n = (ru, en) => ({ type: 'say', who: null, text: { ru, en } });
 export const say = (who, ru, en, mood) => ({ type: 'say', who, text: { ru, en }, mood });
+// act('adelina', 'closed', 'Она закрывает глаза.', '…') — narration that shows that face with that mood
+export const act = (focus, mood, ru, en) => ({ type: 'say', who: null, focus, text: { ru, en }, mood });
 export const think = (ru, en, mood) => ({ type: 'say', who: 'adelina', thought: true, text: { ru, en }, mood });
 
 export const choice = (record, ...options) => ({ type: 'choice', record, options });
 export const option = (stat, ru, en, then = []) => ({ stat, text: { ru, en }, then });
 // onlyIf(s => s.flags.amulet, option(...)) — the option is shown only when the test passes
 export const onlyIf = (test, opt) => ({ ...opt, test });
+// fateful(choice(...)) — shows the plaque «Выбирайте с умом…» above the options
+export const fateful = (node) => ({ ...node, fateful: true });
+export const outfit = (id) => ({ type: 'outfit', id });
 
 export const questions = (cfg) => ({ type: 'questions', ...cfg });
 export const ask = (id, ru, en, then = []) => ({ id, text: { ru, en }, then });
