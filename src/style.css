@@ -663,6 +663,6 @@ button {
   font-family: 'Lora', serif;
   font-style: italic;
   color: #e8c98a;
-  font-size: 1.05rem;
-  margin-bottom: 0.4rem;
+  font-size: calc(var(--u) * 1.8);
+  margin-bottom: calc(var(--u) * 0.6);
 }
