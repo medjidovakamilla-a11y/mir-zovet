@@ -34,9 +34,9 @@ export const CHAPTER_2 = {
         ]),
         n('Серый свет через ставню. Каменный потолок. Запах ладана.',
           'Grey light through the shutter. A stone ceiling. The smell of incense.'),
-        n('На секунду — всего на одну — ей кажется, что она дома и сейчас мама крикнет: «Адель, завтрак!»',
+        act('adelina', 'closed', 'На секунду — всего на одну — ей кажется, что она дома и сейчас мама крикнет: «Адель, завтрак!»',
           'For a second — just one — she thinks she’s at home and Mum is about to shout: “Adel, breakfast!”'),
-        n('Никто не кричит.', 'No one shouts.'),
+        act('adelina', 'tears', 'Никто не кричит.', 'No one shouts.'),
         when(replied, [
           think('«Люблю. Позвоню после». Я обещала. Значит, надо найти дорогу назад. Хотя бы чтобы позвонить.',
             '“Love you. I’ll call after.” I promised. So I have to find the way back. If only to make that call.'),
@@ -58,7 +58,7 @@ export const CHAPTER_2 = {
             n('И снова выключает. Одиннадцать процентов — как глоток воды в пустыне. Его надо беречь.',
               'And switches it off again. Eleven per cent is like a sip of water in a desert. It has to last.'),
           ], [
-            n('Телефон в кармане: 2%, связи нет. Всю ночь он искал сеть и почти умер. Последнее сообщение от мамы так и висит на экране.',
+            n('Телефон в кармане: 2%, связи нет. Всю ночь он искал сеть и почти умер. Мамино сообщение так и висит на экране.',
               'The phone in her pocket: 2%, no signal. It searched for a network all night and nearly died. Mum’s last message still sits on the screen.'),
             think('Надо было выключить его ещё вчера. Ещё одно «потом».', 'I should have switched it off yesterday. Another “later”.', 'anger'),
           ]),
@@ -66,7 +66,7 @@ export const CHAPTER_2 = {
         when((s) => s.flags.neilCandle, [
           n('На столе — его свеча, догоревшая до конца, и корка хлеба.',
             'On the table is his candle, burnt right down, and a crust of bread.'),
-          think('Злой, колючий — и всё-таки оставил свет. Кто ты такой, отец Нэйль?', 'Cross and prickly — and still he left me a light. Who are you, Father Neil?'),
+          think('Злой, колючий — и всё-таки оставил свет. Кто ты такой, Нэйль?', 'Cross and prickly — and still he left me a light. Who are you, Neil?'),
         ], [
           when((s) => (s.bond?.neil ?? 0) <= 0, [
             n('Дверь так и не заперта.', 'The door is still unlocked.'),
@@ -74,12 +74,22 @@ export const CHAPTER_2 = {
           ]),
         ]),
         when((s) => s.flags.amulet, [
+          when((s) => s.flags.amuletLeft, [
+            think('Я его не брала. А он всё равно со мной.', 'I didn’t take it. And still it’s with me.', 'fear'),
+          ]),
           n('Амулет под подушкой холодный — как будто ночью ничего не было. Слишком холодный.',
             'The amulet under her pillow is cold — as if nothing had happened in the night. Too cold.'),
+          n('Она прячет его за пояс, под ткань. Оставить здесь страшнее.', 'She tucks it into her waistband, under the cloth. Leaving it here would be more frightening.'),
+        ]),
+        when((s) => s.flags.c4f === 'absence', [
+          think('Та рыжая у леса. Мне показалось. Конечно, показалось.', 'That red-haired woman by the forest. I imagined her. Of course I did.', 'fear'),
         ]),
         n('Стук. В дверь заглядывает Мирена с охапкой серой ткани. Сияет.',
           'A knock. Mirena peeks in with an armful of grey cloth. She’s beaming.'),
-        say('mirena', 'Доброе утро, госпожа герой!', 'Good morning, lady hero!'),
+        when((s) => s.flags.c3a === 'absence', [
+          n('Она мнётся у порога, будто не уверена, что ей тут рады.', 'She hovers at the threshold, as if unsure she’s welcome.'),
+        ]),
+        say('mirena', 'Доброе утро, госпожа герой!', 'Good morning, lady hero!', 'warm'),
         when((s) => s.flags.c3 === 'mask', [
           say('mirena', 'Я всю ночь молилась, чтобы у тебя всё получилось. Ты же обещала — со всем разберёшься!',
             'I prayed all night for it to go well for you. You promised — you’d handle everything!'),
@@ -97,7 +107,7 @@ export const CHAPTER_2 = {
         ]),
         say('mirena', 'Ты слышала ночью? Вода в чаше стала красной. А к рассвету — снова прозрачная. Мать Ильва велела никому не говорить.',
           'Did you hear in the night? The water in the bowl turned red. And by dawn it was clear again. Mother Ilva told us not to tell anyone.', 'fear'),
-        say('mirena', 'Сегодня испытание.', 'The trial is today.'),
+        say('mirena', 'Сегодня испытание.', 'The trial is today.', 'fear'),
         when((s) => s.flags.miraSilent, [
           say('mirena', 'А я никому не сказала, куда ты ушла. До самого вечера!', 'And I didn’t tell anyone where you went. Right till evening!'),
           n('Она говорит это с гордостью. Будто ужин, которого её лишили, того стоил.',
@@ -117,6 +127,7 @@ export const CHAPTER_2 = {
           ]),
           option('core', 'Остаться в своих брюках', 'Stay in her own trousers', [
             say('adelina', 'Спасибо. Но я пойду в своём.', 'Thank you. But I’ll go in my own clothes.'),
+            n('Крестик она на всякий случай прячет под топ.', 'Just in case, she tucks the cross under her top.'),
             say('mirena', 'Мать Ильва будет… удивлена.', 'Mother Ilva will be… surprised.'),
             think('Отлично. Пусть хоть кто-то здесь удивится, кроме меня.',
               'Great. Let someone here be surprised besides me for once.', 'irony'),
@@ -125,11 +136,12 @@ export const CHAPTER_2 = {
             outfit('robe-cross'),
             act('adelina', null, 'Ряса колется и пахнет чужим мылом. Аделина вытаскивает цепочку поверх ворота. Серебряный крестик ложится на серую шерсть.',
               'The robe itches and smells of someone else’s soap. Adelina pulls the chain out over the collar. The silver cross settles on the grey wool.'),
-            n('Мирена замирает, глядя на крестик.', 'Mirena freezes, staring at the cross.'),
-            say('mirena', 'У отца Нэйля такой же…', 'Father Neil has one just like it…'),
-            say('mirena', 'Только не говори матери Ильве. Здесь носят каплю, а не крест.',
+            act('mirena', 'fear', 'Мирена замирает, глядя на крестик. Вчера, в полутёмном коридоре, она его не разглядела.', 'Mirena freezes, staring at the cross. Yesterday, in the dim corridor, she didn’t make it out.'),
+            say('mirena', 'У отца Нэйля такой же… Он прячет его под рясой.', 'Father Neil has one just like it… He keeps it hidden under his robe.', 'fear'),
+            say('mirena', 'Спрячь его, пожалуйста. Здесь носят каплю, а не крест.',
               'Just don’t tell Mother Ilva. Here we wear the drop, not the cross.'),
-            think('Значит, у Нэйля свои секреты. Интересно.', 'So Neil has secrets of his own. Interesting.'),
+            think('Нет. Это единственное, что у меня осталось своего.', 'No. It’s the only thing of my own I have left.', 'anger'),
+            think('А у Нэйля, значит, свои секреты. Интересно.', 'And Neil has secrets of his own, then. Interesting.'),
           ]),
         ),
         n('Коридор. Колокол бьёт один раз.', 'The corridor. A bell tolls once.'),
@@ -156,11 +168,12 @@ export const CHAPTER_2 = {
         bg('altar'),
         n('Круглый зал. Свет падает сверху, сквозь отверстие в куполе.',
           'A round hall. Light falls from above, through an opening in the dome.'),
-        n('В центре — каменная чаша с водой из Источника. Вокруг неё полукругом стоят жрецы.',
-          'In the centre is a stone bowl of water from the Source. The priests stand around it in a half-circle.'),
+        n('В центре — каменная чаша с водой из Источника, вокруг неё горят свечи. Жрецы стоят полукругом.',
+          'In the centre is a stone bowl of water from the Source, ringed with burning candles. The priests stand in a half-circle.'),
         n('Впереди — седая женщина, прямая, как свеча. Глаза человека, который давно не ждёт чудес.',
           'In front is a grey-haired woman, straight as a candle. The eyes of someone who stopped expecting miracles long ago.'),
         think('Мать Ильва. Даже без представления понятно.', 'Mother Ilva. No introduction needed.'),
+        n('Нэйль стоит у стены, в тени.', 'Neil stands by the wall, in the shadow.'),
         when((s) => s.flags.ch2_clothes === 'mask', [
           say('ilva', 'Хорошо. Ты понимаешь, где находишься.', 'Good. You understand where you are.'),
         ]),
@@ -171,15 +184,14 @@ export const CHAPTER_2 = {
         when((s) => s.flags.ch2_clothes === 'understanding', [
           n('Взгляд Ильвы задерживается на крестике. Потом медленно переходит на Нэйля.',
             'Ilva’s gaze lingers on the cross. Then it slowly moves to Neil.'),
-          n('Нэйль бледнеет.', 'Neil goes pale.'),
+          act('neil', 'surprise', 'Нэйль бледнеет.', 'Neil goes pale.'),
           think('Так. Кажется, я только что кого-то подставила.', 'Right. I think I just got someone in trouble.', 'fear'),
         ]),
-        n('Нэйль стоит у стены, в тени.', 'Neil stands by the wall, in the shadow.'),
         when((s) => (s.bond?.neil ?? 0) >= 1, [
-          n('Он едва заметно кивает ей. Губы шевелятся беззвучно: «Ты справишься».',
+          act('neil', 'warm', 'Он едва заметно кивает ей. Губы шевелятся беззвучно: «Ты справишься».',
             'He gives her a barely visible nod. His lips move without a sound: “You’ll manage.”'),
         ], [
-          n('Он смотрит мимо неё.', 'He looks past her.'),
+          act('neil', 'cold', 'Он смотрит мимо неё.', 'He looks past her.'),
         ]),
         say('ilva', 'Положи ладони на края чаши. Вода узнает ту, кого ждала.',
           'Place your palms on the rim of the bowl. The water will know the one it has waited for.'),
@@ -188,6 +200,9 @@ export const CHAPTER_2 = {
         n('Вода не двигается. Ни ряби, ни света.', 'The water doesn’t move. Not a ripple, not a glimmer.'),
         n('Жрецы переглядываются. Кто-то шепчет.', 'The priests exchange glances. Someone whispers.'),
         say('ilva', 'Вода молчит. Как и богиня.', 'The water is silent. Like the goddess.'),
+        when((s) => (s.flags.asked_neil ?? []).includes('goddess'), [
+          think('Нэйль говорил: богиня молчит сто лет. Похоже, не врал.', 'Neil said the goddess has been silent for a hundred years. Looks like he wasn’t lying.'),
+        ]),
         when(replied, [
           think('Мама бы сказала: «Ты всё знаешь, я верю». Ладно, мам. Держусь.',
             'Mum would say: “You know it all, I believe in you.” All right, Mum. I’m holding on.'),
@@ -197,6 +212,7 @@ export const CHAPTER_2 = {
         ]),
         fateful(choice('ch2_trial',
           option('mask', 'Я чувствую тепло… Вода меня узнала', 'I feel warmth… The water knows me', [
+            say('adelina', 'Я чувствую тепло… Вода меня узнала.', 'I feel warmth… The water knows me.', 'irony'),
             n('Жрецы облегчённо выдыхают. Кто-то даже улыбается.', 'The priests sigh with relief. Someone even smiles.'),
             say('ilva', 'Правда?', 'Truly?'),
             n('Аделина выдерживает её взгляд.', 'Adelina holds her gaze.'),
@@ -204,18 +220,19 @@ export const CHAPTER_2 = {
               'Neil looks at her for a long time. He believes deeds, not words.'),
           ]),
           option('core', 'Я не ваша героиня. Вода это знает, и я тоже', 'I’m not your heroine. The water knows it, and so do I', [
+            say('adelina', 'Я не ваша героиня. Вода это знает. И я тоже.', 'I’m not your heroine. The water knows it. And so do I.', 'anger'),
             n('По залу проходит ропот.', 'A murmur runs through the hall.'),
             say('ilva', 'Честность. Редкая вещь в этих стенах.', 'Honesty. A rare thing within these walls.'),
           ]),
           onlyIf((s) => s.flags.amulet, option('limit', 'Опустить руки в воду', 'Plunge her hands into the water', [
-            n('Амулет в кармане вспыхивает жаром. Раньше, чем она успевает подумать, ладони уходят под воду.',
-              'The amulet in her pocket flares hot. Before she can think, her hands slip under the water.'),
+            n('Амулет под одеждой вспыхивает жаром. Раньше, чем она успевает подумать, ладони уходят под воду.',
+              'The amulet under her clothes flares hot. Before she can think, her hands slip under the water.'),
             say('priest', 'Нельзя!..', 'You mustn’t!..'),
             stat('distortion', 1, { silent: true }),
             flag('waterDark'),
             fx('flicker'),
             n('Вода чернеет, как чернила. Свечи гаснут разом.', 'The water turns black as ink. The candles go out all at once.'),
-            say('ilva', 'Довольно!', 'Enough!'),
+            say('ilva', 'Довольно!', 'Enough!', 'anger'),
             n('Тишина. Потом — очень тихо:', 'Silence. Then, very quietly:'),
             say('ilva', 'Такого не было сто лет.', 'This hasn’t happened in a hundred years.', 'fear'),
             act('adelina', 'shock', 'Руки мокрые до локтей. Вода с них капает чёрная, как смола.',
@@ -235,7 +252,7 @@ export const CHAPTER_2 = {
           ]),
           flag('honestTrial'),
         ]),
-        say('ilva', 'Испытание не окончено. Из столицы едет паладин. Пусть решает церковь.',
+        say('ilva', 'Испытание не окончено. Из столицы едет паладин. Пусть решает Церковь.',
           'The trial is not over. A paladin is riding from the capital. Let the Church decide.'),
         n('Со двора доносится стук копыт.', 'From the courtyard comes the sound of hooves.'),
       ],

@@ -13,13 +13,12 @@ const replied = (s) => !!s.flags.momReplied;
 
 // Neil's farewell depends on which trait is strongest after choices 1 and 2.
 // A tie is decided by choice 2. (design-decisions.md, item 6)
+// core: warm farewell; mask: polite (she swore at the circle, at least that was honest);
+// anything else: cold — she froze or hid behind the door, then pushed him away.
 function neilMood(state) {
-  const picks = [state.flags.c1, state.flags.c2].filter(Boolean);
-  const tally = {};
-  for (const p of picks) tally[p] = (tally[p] ?? 0) + 1;
-  const best = Math.max(...Object.values(tally));
-  const top = Object.keys(tally).filter((k) => tally[k] === best);
-  return top.length === 1 ? top[0] : state.flags.c2;
+  if (state.flags.c2 === 'core') return 'core';
+  if (state.flags.c2 === 'mask') return state.flags.c1 === 'core' ? 'mask' : 'cold';
+  return state.flags.c2;
 }
 
 // «Та женщина у леса» — во всех ветках города (design-decisions.md, п. 4).
@@ -112,7 +111,7 @@ export const CHAPTER_1 = {
       nodes: [
         bg('exam'),
         n('Университет, корпус психфака. Весна.', 'The university, the psychology building. Spring.'),
-        n('Аудитория была душной. Не потому что жара — просто воздух застоялся, как будто стены слишком долго хранили в себе тревогу студентов, и теперь отдавали её обратно.',
+        n('Аудитория была душной. Не потому что жара — просто воздух застоялся, как будто стены слишком долго хранили в себе тревогу студентов и теперь отдавали её обратно.',
           'The lecture hall was stuffy. Not because it was hot — the air had simply gone stale, as if the walls had held the students’ anxiety for too long and were now giving it back.'),
         n('Скрип ручек, шорох страниц. Кто-то сзади покашливал — от волнения или просто так, назло.',
           'The scratch of pens, the rustle of pages. Someone at the back kept coughing — from nerves, or just out of spite.'),
@@ -129,8 +128,8 @@ export const CHAPTER_1 = {
           think('«Ты всё знаешь, я верю». Мам, ты слишком хорошего мнения обо мне.',
             '“You know it all, I believe in you.” Mum, you think too well of me.', 'irony'),
         ], [
-          n('Телефон лежит на краю стола экраном вниз. Под ним — непрочитанное «Удачи, доча!».',
-            'Her phone lies face down on the edge of the desk. Under it, an unread “Good luck, sweetheart!”.'),
+          n('Телефон лежит на краю стола экраном вниз. Под ним — неотвеченное «Удачи, доча!».',
+            'Her phone lies face down on the edge of the desk. Under it, an unanswered “Good luck, sweetheart!”.'),
           think('Надо было ответить. Две секунды. Ладно. После.', 'I should have replied. Two seconds. Fine. After.'),
         ]),
         n('Поля Бродмана. Нейропластичность. Механизмы памяти. Её пальцы дрожали, а глаза цеплялись за текст, в котором слова казались чужими.',
@@ -145,7 +144,7 @@ export const CHAPTER_1 = {
           'If only something huge happened right now… an earthquake, a fire, an alien invasion… maybe they’d cancel this exam.', 'irony'),
         n('Но ничего не случилось. Только пот заливал лоб, и Инна Викторовна ходила между рядами, будто ждала момента поймать кого-нибудь за списыванием.',
           'But nothing happened. Only sweat on her forehead, and Inna Viktorovna pacing between the rows, as if waiting to catch someone cheating.'),
-        n('Её взгляд скользит по рядам и останавливается на Аделине.',
+        n('Её взгляд скользнул по рядам и остановился на Аделине.',
           'Her gaze sweeps the rows and stops on Adelina.'),
         think('Не смотри на меня. Я камень. Я парта.', 'Don’t look at me. I’m a stone. I’m a desk.', 'fear'),
         choice('exam',
@@ -166,11 +165,11 @@ export const CHAPTER_1 = {
           'Adelina lowered her eyes to her lap. Under her palm, neatly, like at a school test, lay a cheat sheet folded in four. The paper had gone a little damp.'),
         n('Внутри скребло странное чувство: не страх, не вина — раздражение. Не на себя даже, а на мир. На его предсказуемость, на необходимость сидеть здесь, с бумажками и нервным кашлем.',
           'Something strange scratched inside her: not fear, not guilt — irritation. Not even at herself, but at the world. At its predictability, at having to sit here with scraps of paper and nervous coughing.'),
-        n('Она встала. Внезапно, как будто ноги сами приняли решение.',
-          'She stood up. Suddenly, as if her legs had decided on their own.'),
+        n('Она встала. Внезапно, как будто ноги сами приняли решение. Телефон машинально смахнула со стола в карман — без него она даже в туалет не ходит.',
+          'She stood up. Suddenly, as if her legs had decided on their own. Out of habit she swept her phone off the desk into her pocket — she doesn’t even go to the loo without it.'),
         when((s) => s.flags.innaNoticed, [
           say('examiner', 'Опять вы. В туалет? Пять минут. Я засекаю.', 'You again. The restroom? Five minutes. I’m timing you.'),
-          n('Она смотрит на часы, потом — прямо на Аделину. Запоминает.', 'She looks at her watch, then straight at Adelina. Memorising her.'),
+          n('Она посмотрела на часы, потом — прямо на Аделину. Запомнила.', 'She looked at her watch, then straight at Adelina. Memorised her.'),
         ], [
           say('examiner', 'Вы в туалет?', 'The restroom?'),
           n('Недовольная складка между бровей — и взгляд уже ушёл дальше, по рядам. Аделина кивнула, направляясь к двери.',
@@ -210,7 +209,7 @@ export const CHAPTER_1 = {
         n('Перед ней — каменный круг, в центре которого горят руны. Воздух тёмный, плотный, как ночь, пропитанная дождём.',
           'Before her is a circle of stone with runes burning at its centre. The air is dark and dense, like a night soaked in rain.'),
         n('Вокруг — люди. Высокие. В капюшонах. Молчат.', 'People all around. Tall. Hooded. Silent.'),
-        n('Один выходит вперёд. Из-под капюшона видно немного: лицо — суровое, выточенное, как мрамор. В глазах — свет, похожий на боль и знание.',
+        n('Один выходит вперёд. Из-под капюшона видно немного: лицо — суровое, словно выточенное из мрамора. В глазах — свет, похожий на боль и знание.',
           'One steps forward. The hood shows little: a stern face, carved as if from marble. In his eyes, a light like pain and knowing.'),
         say('hooded', 'Призванная. Ты пришла.', 'The Summoned. You have come.'),
         say('adelina', '?!', '?!', 'shock'),
@@ -224,11 +223,11 @@ export const CHAPTER_1 = {
               'If I don’t move, maybe they’ll think they made a mistake.', 'fear'),
           ]),
           option('core', 'Сказать: «Пиздец.»', 'Say: “Fuck.”', [
-            say('adelina', 'Пиздец.', 'Fuck.'),
+            say('adelina', 'Пиздец.', 'Fuck.', 'shock'),
             n('Это вырывается само. Без фильтра. Без маски.', 'It comes out on its own. No filter. No mask.'),
             fx('silence'),
             n('Звук не отражается. Его будто… поглотили.', 'The sound doesn’t echo. It’s as if it was… swallowed.'),
-            n('Лампа окончательно гаснет.', 'The lamp goes out for good.'),
+            n('За спиной, в кабинке, гаснет лампочка.', 'Behind her, in the stall, the bulb goes out.'),
           ]),
           option('absence', 'Закрыть дверь обратно', 'Close the door again', [
             n('Она медленно, без слов, отступает назад и закрывает дверь. Прислоняется лбом к холодной стене кабинки.',
@@ -258,12 +257,15 @@ export const CHAPTER_1 = {
         say('hooded', '…Герой.', '…Hero.'),
         n('Голос тихий, низкий, будто звучит не через уши, а внутри головы.',
           'His voice is quiet and low, as if it sounds not through her ears but inside her head.'),
+        n('Самое странное — она понимает каждое слово. Хотя губы у него двигаются не в такт голосу.',
+          'The strangest thing is that she understands every word. Though his lips don’t quite move in time with his voice.'),
         say('hooded', 'Добро пожаловать.', 'Welcome.'),
-        n('Капюшон скользит с плеч. Волосы цвета крови, чёрная ряса, серебряный крест. Под капюшоном — уставшее лицо и тёплые, недоверчиво-внимательные глаза.',
-          'The hood slips from his shoulders. Hair the colour of blood, a black robe, a silver cross. Beneath the hood, a tired face and warm, wary, attentive eyes.'),
+        n('Капюшон скользит с плеч. Волосы цвета крови, чёрная ряса. На миг из-под ворота выскальзывает серебряный крест — он тут же убирает его обратно. Открывается уставшее лицо и тёплые, недоверчиво-внимательные глаза.',
+          'The hood slips from his shoulders. Hair the colour of blood, a black robe. For a moment a silver cross slips out from under his collar — he tucks it straight back. A tired face is revealed, and warm, wary, attentive eyes.'),
+        think('Крест. Почти как мой. Совпадение. Конечно.', 'A cross. Almost like mine. A coincidence. Of course.', 'shock'),
         say('adelina', 'Я писала экзамен. По нейропсихологии. Если это коллективный бред — пожалуйста, дайте мне его досдать.',
           'I was sitting an exam. In neuropsychology. If this is a mass delusion, please let me finish it.', 'irony'),
-        n('С её губ срывается нервный смешок.', 'A nervous laugh escapes her.'),
+        act('adelina', 'irony', 'С её губ срывается нервный смешок.', 'A nervous laugh escapes her.'),
         n('Он немного склоняет голову — не осуждая, но и не споря. Как человек, который привык, что ему лгут, и поэтому ценит правду, даже если она звучит как бред.',
           'He tilts his head slightly — not judging, not arguing. Like a man used to being lied to, who values the truth even when it sounds like nonsense.'),
         say('stranger', 'Тогда придётся объяснять с начала.', 'Then I’ll have to explain from the beginning.'),
@@ -296,13 +298,15 @@ export const CHAPTER_1 = {
         say('neil', 'Я видел, как один из них сжёг себя заживо, пытаясь «вернуться домой». Другой сошёл с ума от того, что «слышал бога». Ещё одна… просто сдалась. Осталась в деревне. Вышла замуж. Умерла от лихорадки.',
           'I saw one of them burn himself alive trying to “go home”. Another went mad because he “heard god”. Another… simply gave up. Stayed in a village. Married. Died of a fever.', 'cold'),
         n('Он впервые смотрит на неё. Прямо, без попыток утешить.', 'For the first time he looks at her. Directly, without trying to comfort.'),
+        say('neil', 'Круг загорается сам. Мы никого не зовём. Только приходим, когда он горит.',
+          'The circle lights up on its own. We don’t call anyone. We only come when it burns.'),
         say('neil', 'Не тебя выбрали. Ты просто — оказалась.', 'You weren’t chosen. You simply ended up here.'),
         n('Слова падают тяжело. Не как приговор — скорее как камень в воду: без всплеска, но с долгими кругами по глади.',
           'The words fall heavily. Not like a sentence — more like a stone into water: no splash, but long ripples across the surface.'),
         choice('c2a',
           option('mask', 'Огрызнуться: «Спасибо. Очень утешил»', 'Snap: “Thanks. Very comforting”', [
             say('adelina', 'Спасибо. Очень утешил.', 'Thanks. Very comforting.', 'anger'),
-            n('Уголок его губ дёргается — почти улыбка. Почти.', 'The corner of his mouth twitches — almost a smile. Almost.'),
+            act('neil', 'warm', 'Уголок его губ дёргается — почти улыбка. Почти.', 'The corner of his mouth twitches — almost a smile. Almost.'),
             say('neil', 'Я не утешаю. Я говорю как есть.', 'I don’t comfort. I tell it as it is.', 'cold'),
             think('Голос не дрогнул. Молодец. Главное — чтобы руки не тряслись так заметно.',
               'My voice didn’t shake. Good girl. Now if only my hands weren’t trembling so obviously.', 'fear'),
@@ -312,7 +316,7 @@ export const CHAPTER_1 = {
             n('Голос срывается на последнем слове. Она ненавидит себя за это.',
               'Her voice breaks on the last word. She hates herself for it.'),
             n('Нэйль долго молчит.', 'Neil is silent for a long time.'),
-            say('neil', 'Если бы я умел — уже вернул бы. Всех.', 'If I knew how, I’d have sent them back already. All of them.', 'surprise'),
+            say('neil', 'Если бы я умел — уже вернул бы. Всех.', 'If I knew how, I’d have sent them back already. All of them.', 'cold'),
             n('И почему-то от этого «всех» становится страшнее, чем от всего остального.',
               'And somehow that “all of them” is more frightening than anything else.'),
             flag('askedHome'),
@@ -330,12 +334,12 @@ export const CHAPTER_1 = {
         n('Он поднимает глаза к проёму окна — за ним расплывчатая серость, будто день ещё не решил, наступит ли вовсе.',
           'He looks up at the window — beyond it, a blurred grey, as if the day hasn’t decided whether to come at all.'),
         say('neil', 'Сейчас весна. Пятый год войны.', 'It is spring. The fifth year of the war.'),
-        n('Аделина медленно садится прямо на холодный пол, опираясь на руки.', 'Adelina slowly sits down on the cold floor, propping herself on her hands.'),
+        act('adelina', 'shock', 'Аделина медленно садится прямо на холодный пол, опираясь на руки.', 'Adelina slowly sits down on the cold floor, propping herself on her hands.'),
         say('adelina', 'Какая война?', 'What war?', 'fear'),
         say('neil', 'С демонами. И мы её проигрываем.', 'With the demons. And we are losing it.', 'cold'),
         n('По плечам бегут мурашки. Ни одной детали — только холод между строк. И этого достаточно.',
           'Goosebumps run along her shoulders. Not a single detail — only cold between the lines. And that is enough.'),
-        say('adelina', 'И что теперь? Я должна спасать мир?', 'So what now? I’m supposed to save the world?'),
+        say('adelina', 'И что теперь? Я должна спасать мир?', 'So what now? I’m supposed to save the world?', 'irony'),
         say('neil', 'Ты должна остаться собой. Остальное решит твой путь.', 'You must remain yourself. Your path will decide the rest.'),
         n('Слова звучат как загадка. Или как приговор. Но внутри — не страх. Словно в ней треснул лёд, и под ним — не пустота, а жар.',
           'The words sound like a riddle. Or a sentence. But inside her there’s no fear. As if ice had cracked within her, and beneath it was not emptiness, but heat.'),
@@ -343,7 +347,7 @@ export const CHAPTER_1 = {
           option('mask',
             '«Хочешь, чтобы я тебе поверила? Тогда объясни, что будет, если я откажусь»',
             '“You want me to believe you? Then tell me what happens if I refuse”', [
-              n('Нэйль сжимает челюсть, будто ему не нравится, как звучит вопрос. Отводит взгляд.',
+              act('neil', 'anger', 'Нэйль сжимает челюсть, будто ему не нравится, как звучит вопрос. Отводит взгляд.',
                 'Neil clenches his jaw, as if he doesn’t like how the question sounds. He looks away.'),
               say('neil', 'Тогда ты станешь чужой. Для всех.', 'Then you will be a stranger. To everyone.', 'cold'),
               say('neil', 'Здесь… никто не выживает один. Даже я.', 'Here… no one survives alone. Not even me.', 'cold'),
@@ -354,7 +358,7 @@ export const CHAPTER_1 = {
           option('core',
             '«Я ничего не понимаю… но если я здесь, значит, есть причина»',
             '“I don’t understand anything… but if I’m here, there must be a reason”', [
-              n('Нэйль замирает. Впервые он действительно смотрит на неё — не сквозь, не оценивая, а будто видит человека.',
+              act('neil', 'surprise', 'Нэйль замирает. Впервые он действительно смотрит на неё — не сквозь, не оценивая, а будто видит человека.',
                 'Neil goes still. For the first time he truly looks at her — not through her, not appraising, but as if seeing a person.'),
               bond('neil', 1),
               say('neil', 'Я так и подумал. Ты не такая, как те, кого сюда забрасывало раньше.',
@@ -380,7 +384,7 @@ export const CHAPTER_1 = {
                   ask('demons', '«Кто эти демоны?»', '“Who are these demons?”', [
                     say('neil', 'Они не чудовища, если ты об этом. Ни рогов, ни хвостов, если повезёт. Или наоборот — если не повезёт.',
                       'They’re not monsters, if that’s what you mean. No horns, no tails, if you’re lucky. Or the other way round, if you’re not.'),
-                    say('neil', 'Они живут как мы. Дышат тем же воздухом. Некоторые по-настоящему искусны в том, чтобы быть «одними из». Пока не наступает день, когда им больше не нужно притворяться.',
+                    say('neil', 'Они живут как мы. Дышат тем же воздухом. Некоторые по-настоящему искусны в том, чтобы быть «одними из нас». Пока не наступает день, когда им больше не нужно притворяться.',
                       'They live like us. Breathe the same air. Some are truly skilled at being “one of us”. Until the day comes when they no longer need to pretend.'),
                     n('Он замолкает. В этой паузе — что-то личное. То, о чём он не скажет.',
                       'He falls quiet. There’s something personal in the pause. Something he won’t talk about.'),
@@ -435,7 +439,7 @@ export const CHAPTER_1 = {
               'A minute passes. He takes a step — the floor creaks under his boot. But he comes no closer.'),
             say('neil', '…Понял.', '…I see.'),
             say('neil', 'Это нормально. Иногда молчание — единственное, что у нас остаётся.',
-              'That’s all right. Sometimes silence is all we have left.'),
+              'That’s all right. Sometimes silence is all we have left.', 'warm'),
             n('Он разворачивается и уходит. Дверь закрывается тихо. Она остаётся одна.',
               'He turns and leaves. The door closes quietly. She is left alone.'),
             n('Нейронов на осознание происходящего не хватает. Только грудная клетка поднимается и опускается, будто дышать — уже вызов.',
@@ -462,17 +466,17 @@ export const CHAPTER_1 = {
             'Neil’s words didn’t crash down on her — they seeped in, like rain through a leaking roof. Slowly. Inevitably.'),
           act('adelina', 'closed', 'Она закрывает глаза. Глупо надеяться, что всё исчезнет, — но тьма за веками кажется роднее, чем этот мир и этот голос.',
             'She closes her eyes. It’s foolish to hope it will all disappear — but the dark behind her eyelids feels closer to home than this world and this voice.'),
-          think('Она не герой. Она — студентка, которая не может сдать экзамен по нейропсихологии. Ни дара, ни меча, ни намерения спасать что-то, кроме собственной головы.',
-            'She’s no hero. She’s a student who can’t pass a neuropsychology exam. No gift, no sword, no intention of saving anything but her own head.', 'tears'),
+          think('Я не герой. Я студентка, которая не может сдать экзамен по нейропсихологии. Ни дара, ни меча, ни желания спасать что-то, кроме собственной головы.',
+            'I’m no hero. I’m a student who can’t pass a neuropsychology exam. No gift, no sword, no wish to save anything but my own head.', 'tears'),
           n('Это неправильно. Это несправедливо. Никто не спрашивал её согласия. Никто не предлагал выбора.',
             'It’s wrong. It’s unfair. No one asked for her consent. No one offered her a choice.'),
           n('Но с каждым ударом сердца пророчество цепляется за неё крепче. Почему она? Почему не кто-то другой?',
             'But with every heartbeat the prophecy clings to her more tightly. Why her? Why not someone else?'),
           think('А если всё правда?..', 'What if it’s all true?..', 'fear'),
           when((s) => s.flags.c2 === 'core', [
-            say('adelina', 'А если я откажусь?', 'And if I refuse?'),
+            say('adelina', 'А если я откажусь?', 'And if I refuse?', 'fear'),
             n('Нэйль отвечает не сразу. И от этого страшнее.', 'Neil doesn’t answer right away. That makes it worse.'),
-            say('neil', 'Тогда пророчество не сбудется.', 'Then the prophecy will not come true.'),
+            say('neil', 'Тогда пророчество не сбудется.', 'Then the prophecy will not come true.', 'cold'),
             n('Он не говорит «мы все погибнем». Не говорит «надежда исчезнет». Только констатирует. Он не угрожает — он уже смирился.',
               'He doesn’t say “we will all die”. He doesn’t say “hope will be lost”. He simply states it. He isn’t threatening — he has already accepted it.'),
           ]),
@@ -483,7 +487,7 @@ export const CHAPTER_1 = {
           n('Аделина выдыхает. Слишком медленно. Слишком тяжело. Как будто теперь её дыхание — тоже часть этой войны.',
             'Adelina breathes out. Too slowly. Too heavily. As if her breathing, too, were now part of this war.'),
           when((s) => s.flags.c2 === 'mask', [
-            n('Он поднимается и отходит к столу. Больше вопросов он не ждёт.', 'He rises and walks to the table. He expects no more questions.'),
+            n('Он отходит к столу. Больше вопросов он не ждёт.', 'He walks over to the table. He expects no more questions.'),
             think('Похоже, доверие здесь не бесплатное. Ну и ладно. Я привыкла играть в темноте.',
               'Looks like trust isn’t free here. Fine. I’m used to playing in the dark.', 'irony'),
           ]),
@@ -495,19 +499,19 @@ export const CHAPTER_1 = {
           when((s) => neilMood(s) === 'core', [
             n('Он оборачивается. Долго смотрит на неё — так, будто запоминает.',
               'He turns around. Looks at her for a long time — as if memorising her.'),
-            say('neil', 'До утра оставайся здесь. За тобой придут. Не сопротивляйся — пока.',
-              'Stay here until morning. They’ll come for you. Don’t resist — for now.'),
+            say('neil', 'До вечера оставайся здесь. За тобой придут. Не сопротивляйся — пока.',
+              'Stay here until evening. They’ll come for you. Don’t resist — for now.'),
             say('neil', 'Мы ещё встретимся.', 'We will meet again.', 'warm'),
             flag('neilPromise'),
           ], [
             when((s) => neilMood(s) === 'mask', [
               n('Он оборачивается вполоборота. Вежливо. По форме.', 'He half-turns. Politely. By the book.'),
-              say('neil', 'До утра оставайся здесь. За тобой придут.', 'Stay here until morning. They’ll come for you.'),
-              say('neil', 'Доброй ночи, госпожа.', 'Good night, my lady.', 'cold'),
+              say('neil', 'До вечера оставайся здесь. За тобой придут.', 'Stay here until evening. They’ll come for you.'),
+              say('neil', 'Отдыхай, госпожа.', 'Rest, my lady.', 'cold'),
             ], [
               n('Он даже не оборачивается.', 'He doesn’t even turn around.'),
-              say('neil', 'До утра никто тебя не тронет. А дальше… будет зависеть от тебя.',
-                'No one will touch you until morning. After that… it’s up to you.', 'cold'),
+              say('neil', 'До вечера никто тебя не тронет. А дальше… будет зависеть от тебя.',
+                'No one will touch you until evening. After that… it’s up to you.', 'cold'),
             ]),
           ]),
           n('Щелчок. Дверь. Только лёгкий запах трав и ладана остаётся в воздухе, как призрак его присутствия.',
@@ -515,8 +519,13 @@ export const CHAPTER_1 = {
         ]),
         n('Рука сама тянется к карману. Телефон. Двенадцать процентов. Нет сети.',
           'Her hand goes to her pocket on its own. The phone. Twelve per cent. No signal.'),
-        n('Последнее сообщение на экране — от мамы. «Позвони сразу после ❤️».',
-          'The last message on the screen is from Mum. “Call me right after ❤️.”'),
+        when(replied, [
+          n('Наверху чатов — мама. Её сердечко в ответ на «Люблю. Позвоню после».',
+            'Mum is at the top of her chats. Her heart in reply to “Love you. I’ll call after.”'),
+        ], [
+          n('Наверху чатов — мамино «Позвони сразу после ❤️». Без ответа.',
+            'At the top of her chats is Mum’s “Call me right after ❤️”. Unanswered.'),
+        ]),
         when(replied, [
           think('«Люблю. Позвоню после». Она ждёт звонка. Прямо сейчас сидит и ждёт.',
             '“Love you. I’ll call after.” She’s waiting for the call. Right now, she’s sitting there waiting.', 'tears'),
@@ -532,6 +541,10 @@ export const CHAPTER_1 = {
             'Below it, a notification from before the crossing. The ex: “I’m here. Where are you?”'),
           think('Пусть ждёт. Теперь — вечно. Утром это казалось смешным.', 'Let him wait. For ever, now. This morning it seemed funny.'),
         ]),
+        when((s) => s.flags.c0 === 'absence', [
+          n('От бывшего — ещё три сообщения. Она их не открывает. Теперь уже и незачем.',
+            'Three more messages from the ex. She doesn’t open them. There’s no point now.'),
+        ]),
         when((s) => s.flags.c0 === 'core', [
           n('Ниже — его ответ на её «Нет»: «Как знаешь».', 'Below it, his reply to her “No”: “Suit yourself.”'),
           think('Утром это казалось важным. Сейчас — смешно.', 'This morning that seemed important. Now it’s laughable.'),
@@ -540,7 +553,7 @@ export const CHAPTER_1 = {
           'A lump rises in her throat. Adelina presses her hand over her mouth. If she starts crying here, she won’t be able to stop.'),
         choice('phone',
           option('core', 'Написать маме — вдруг дойдёт', 'Text Mum — maybe it’ll get through', [
-            n('Пальцы не попадают по буквам. «Мам, со мной всё хорошо». Враньё. Отправить.',
+            act('adelina', 'tears', 'Пальцы не попадают по буквам. «Мам, со мной всё хорошо». Враньё. Отправить.',
               'Her fingers keep missing the letters. “Mum, I’m fine.” A lie. Send.'),
             n('Красный значок. «Не доставлено». Ещё раз. «Не доставлено». Ещё.',
               'A red icon. “Not delivered.” Again. “Not delivered.” Again.'),
@@ -561,8 +574,15 @@ export const CHAPTER_1 = {
           'Sitting on the floor is cold, but strangely safe. The floor is solid, predictable. It doesn’t vanish underfoot, doesn’t ask strange questions, doesn’t stare into her eyes.'),
         n('Никаких одеял, никакой уютной паники. Только гул в ушах и чувство, будто кто-то невидимый стянул с её привычной реальности скальп.',
           'No blankets, no cosy panic. Just a hum in her ears and the feeling that someone invisible has scalped her familiar reality.'),
-        when((s) => !s.flags.missedProphecy, [think('Он сказал, это было в пророчестве. Что появится герой, убьёт Короля Демонов и принесёт мир. Обычное фэнтези, классика жанра. Только почему я?',
-          'He said it was in the prophecy. A hero will appear, kill the Demon King and bring peace. Standard fantasy, a genre classic. Only why me?')]),
+        when((s) => !s.flags.missedProphecy, [
+          when((s) => (s.flags.asked_neil ?? []).includes('prophecy'), [
+            think('Он сказал, это было в пророчестве. Что появится герой, убьёт Короля Демонов и принесёт мир. Обычное фэнтези, классика жанра. Только почему я?',
+              'He said it was in the prophecy. A hero will appear, kill the Demon King and bring peace. Standard fantasy, a genre classic. Only why me?'),
+          ], [
+            think('«Она встретит Короля Демонов. Один из них падёт». Обычное фэнтези, классика жанра. Только почему я?',
+              '“She will meet the Demon King. One of them will fall.” Standard fantasy, a genre classic. Only why me?'),
+          ]),
+        ]),
         when((s) => (s.flags.asked_neil ?? []).includes('demons'), [
           think('Демоны. Он сказал, они могут маскироваться под людей. Ни ада, ни рогов, ни пентаграмм. Просто… другие. Отлично. Даже врага теперь хрен узнаешь с первого взгляда.',
             'Demons. He said they can pass as people. No hell, no horns, no pentagrams. Just… different. Great. Now you can’t even tell the enemy at first sight.', 'irony'),
@@ -580,7 +600,7 @@ export const CHAPTER_1 = {
         when(replied, [
           think('Я здесь. Я жива. И пока меня не убили — это уже неплохой старт.',
             'I’m here. I’m alive. And as long as no one’s killed me, that’s not a bad start.', 'irony'),
-          think('Я обещала позвонить. Значит, придётся выжить и найти, откуда.', 'I promised to call. So I’ll have to survive and find somewhere to call from.'),
+          think('Я обещала позвонить. Значит, придётся выжить и найти, откуда позвонить.', 'I promised to call. So I’ll have to survive and find somewhere to call from.'),
           n('Она медленно поднимается на ноги. В этом мире никто не даст ей карту. Не объяснит правила. Но, возможно, именно поэтому она сможет переписать их сама.',
             'She slowly gets to her feet. In this world no one will give her a map. No one will explain the rules. But maybe that’s exactly why she can rewrite them herself.'),
         ], [
@@ -607,12 +627,12 @@ export const CHAPTER_1 = {
         n('Она, не раздумывая, опускается на колени.', 'Without a moment’s thought she drops to her knees.'),
         say('novice', 'Ты пришла.', 'You have come.'),
         think('Охренеть.', 'Holy crap.', 'shock'),
-        say('adelina', 'Что?', 'What?'),
-        say('novice', 'Прости… Я не должна смотреть на тебя прямо. Нас учили… В Песне Воды сказано, что когда Источник иссякнет, явится Она — несущая перемены. Я не ожидала… не в наше время.',
+        say('adelina', 'Что?', 'What?', 'shock'),
+        say('novice', 'Прости… Я не должна смотреть на тебя прямо. Нас учили… В Песне Воды сказано, что, когда Источник иссякнет, явится Она — несущая перемены. Я не ожидала… не в наше время.',
           'Forgive me… I mustn’t look at you directly. We were taught… The Song of Water says that when the Source runs dry, She will come — the bringer of change. I never expected… not in our time.'),
-        n('Аделина моргает. Оглядывается на дверь за спиной. И снова на монахиню.', 'Adelina blinks. Glances back at the door behind her. Then at the nun again.'),
-        think('Что ты несёшь, девочка… Вы тут все свихнулись, да? Вместе со своими королями демонов и войнушками? На какой я вообще стадии бреда?',
-          'What are you on about, girl… You’ve all lost it here, haven’t you? You and your demon kings and your little wars? What stage of delirium am I even at?', 'irony'),
+        n('Аделина моргает. Оглядывается на дверь за спиной. И снова на послушницу.', 'Adelina blinks. Glances back at the door behind her. Then at the novice again.'),
+        think('Что ты несёшь, девочка… Вы тут все свихнулись, да? Вместе со своими демонами и войнушками? На какой я вообще стадии бреда?',
+          'What are you on about, girl… You’ve all lost it here, haven’t you? You and your demons and your little wars? What stage of delirium am I even at?', 'irony'),
         say('adelina', 'Я просто вышла из комнаты.', 'I just walked out of a room.', 'irony'),
         say('novice', 'Значит, тебе было позволено. И значит, ты — Она.', 'Then you were allowed to. And so you are Her.'),
         n('Сестра Мирена — молодая послушница ордена Аквы, богини воды, очищения и правды. Искренне верит в пророчество, в высший порядок и в то, что каждая встреча неслучайна.',
@@ -620,7 +640,7 @@ export const CHAPTER_1 = {
         choice('c3',
           option('core', '«Я не герой. Ты ошибаешься»', '“I’m not a hero. You’re wrong”', [
             say('adelina', 'Я не герой. И я не пришла по своей воле. Меня выдернули из моей жизни, как корень из земли, не спросив.',
-              'I’m not a hero. And I didn’t come here of my own free will. I was pulled out of my life like a root from the earth, without being asked.'),
+              'I’m not a hero. And I didn’t come here of my own free will. I was pulled out of my life like a root from the earth, without being asked.', 'anger'),
             n('Мирена хмурится, словно это никак не укладывается в её представления.', 'Mirena frowns, as if this doesn’t fit anything she knows.'),
             say('mirena', 'Но ведь ты всё равно здесь… Значит, на то была причина?', 'But you’re here all the same… So there must be a reason?'),
             say('adelina', 'Если и была, то меня она не касалась.', 'If there was, it had nothing to do with me.'),
@@ -629,11 +649,11 @@ export const CHAPTER_1 = {
             think('Если с самого начала позволить другим лепить из тебя символ — потом будет больнее возвращаться к себе.',
               'If you let others mould you into a symbol from the start, it hurts more to find your way back to yourself.'),
           ]),
-          option('mask', '«Ты права. Я здесь, чтобы положить всему конец»', '“You’re right. I’m here to put an end to all of it”', [
+          option('mask', '«Ты права. Я здесь, чтобы всё исправить»', '“You’re right. I’m here to fix everything”', [
             say('adelina', 'Ты права. Я здесь, чтобы всё исправить. Со всем разберусь. Ты можешь на меня рассчитывать.',
               'You’re right. I’m here to fix everything. I’ll handle it all. You can count on me.'),
             n('Лицо Мирены светлеет, будто она только что выдохнула долгий страх.', 'Mirena’s face brightens, as if she’s just let out a long-held fear.'),
-            say('mirena', 'Я знала… Я так надеялась… Спасибо.', 'I knew it… I hoped so much… Thank you.'),
+            say('mirena', 'Я знала… Я так надеялась… Спасибо.', 'I knew it… I hoped so much… Thank you.', 'warm'),
             n('Аделина кивает. И слегка улыбается — правильной, почти обнадёживающей улыбкой.',
               'Adelina nods. And smiles slightly — the right, almost reassuring smile.'),
             think('Иногда проще надеть маску, чем объяснять, что под ней пусто.',
@@ -644,7 +664,7 @@ export const CHAPTER_1 = {
             say('mirena', 'Я… просто чувствую. Внутри. Как будто свет… или голос… Я не могу объяснить.',
               'I… just feel it. Inside. Like a light… or a voice… I can’t explain.'),
             say('adelina', 'Голос в голове — не всегда повод для доверия.', 'A voice in your head isn’t always a reason to trust.', 'irony'),
-            n('Монахиня виновато опускает глаза.', 'The nun lowers her eyes guiltily.'),
+            n('Послушница виновато опускает глаза.', 'The novice lowers her eyes guiltily.'),
             think('Вера без причины. Странная вещь. Может быть светом, а может — костром, на котором сжигают неугодных.',
               'Faith without reason. A strange thing. It can be a light — or a pyre for burning the unwanted.'),
           ]),
@@ -652,11 +672,11 @@ export const CHAPTER_1 = {
         say('adelina', 'Слушай… А как отсюда выйти? Ну, наружу. На улицу.', 'Listen… How do I get out of here? Outside, I mean. To the street.'),
         say('mirena', 'Ты хочешь покинуть храм? Но ты же только…', 'You want to leave the temple? But you’ve only just…'),
         say('adelina', 'Да. Хочу.', 'Yes. I do.'),
-        n('В голове слишком много шума, а за окнами — целый новый мир. Неважно, верят тут в богиню или в Короля Демонов — она хочет его увидеть. Хотя бы краешком глаза.',
-          'Too much noise in her head, and a whole new world beyond the windows. Whether they believe in a goddess or a Demon King here, she wants to see it. Even just a glimpse.'),
+        n('В голове слишком много шума, а за окнами — целый новый мир. Неважно, во что тут верят — в богиню или в демонов, — она хочет его увидеть. Хотя бы краешком глаза.',
+          'Too much noise in her head, and a whole new world beyond the windows. Whether they believe in a goddess or in demons here, she wants to see it. Even just a glimpse.'),
         say('mirena', 'Двор через восточный коридор. Там калитка, она не заперта. Но… будь осторожна. Снаружи шумно. Я слышала — прибыли наёмники.',
           'The courtyard is through the east corridor. There’s a gate, it isn’t locked. But… be careful. It’s rowdy outside. I heard mercenaries have arrived.'),
-        n('Мирена прижимает миску к груди. Пальцы у неё побелели.', 'Mirena clutches the bowl to her chest. Her fingers have gone white.'),
+        act('mirena', 'fear', 'Мирена прижимает миску к груди. Пальцы у неё побелели.', 'Mirena clutches the bowl to her chest. Her fingers have gone white.'),
         choice('c3a',
           option('mask', '«Не говори никому, что видела меня»', '“Don’t tell anyone you saw me”', [
             say('mirena', 'Я… не умею врать. Но я могу промолчать.', 'I… can’t lie. But I can keep quiet.', 'fear'),
@@ -664,7 +684,7 @@ export const CHAPTER_1 = {
             flag('miraSilent'),
           ]),
           option('core', '«Если спросят — скажи, что я скоро вернусь»', '“If anyone asks, tell them I’ll be back soon”', [
-            say('mirena', 'Скажу! Только… правда вернись, хорошо?', 'I will! Just… do come back, all right?'),
+            say('mirena', 'Скажу! Только… правда вернись, хорошо?', 'I will! Just… do come back, all right?', 'warm'),
             n('В её голосе столько надежды, что Аделине становится неловко.', 'There’s so much hope in her voice that Adelina feels awkward.'),
             flag('miraTold'),
           ]),
@@ -690,7 +710,7 @@ export const CHAPTER_1 = {
           'She stops on the threshold. The light stings her eyes; it smells of wet stone and rotting leaves. The temple stands on a hillside — below are houses, chimney smoke, narrow cobbled streets. All of it real. And foreign.'),
         n('Аделина машинально смотрит на себя: те же брюки от Bershka, в которых она сдавала нейропсихологию.',
           'Adelina glances down at herself: the same Bershka trousers she sat her neuropsychology exam in.'),
-        think('Прекрасно. Осталось только найти бар, чтобы отметить моё незапланированное отчисление, зарядку для телефона и Wi-Fi.',
+        think('Прекрасно. Осталось найти зарядку, Wi-Fi и бар — отметить моё незапланированное отчисление.',
           'Perfect. Now I just need a bar to celebrate my unplanned expulsion, a phone charger and Wi-Fi.', 'irony'),
         n('Губы дёргаются в кривой усмешке. Аделина делает первый шаг вниз по тропинке.',
           'Her lips twitch into a crooked smirk. Adelina takes the first step down the path.'),
@@ -713,7 +733,7 @@ export const CHAPTER_1 = {
           'And yet something is wrong. The air is too thick. Sounds a little too muffled. Even the light is dimmed, as if the sun shone through a layer of glass.'),
         think('Это конец света? Или просто обеденное затишье в другом мире?',
           'Is this the end of the world? Or just a lunchtime lull in another one?', 'irony'),
-        n('Аделина замечает группу наёмников: кто в потёртой коже, кто в громоздких доспехах, с пыльными мечами и ржавыми ножами. Скорее те, кто пытается казаться опасным. Но в этом мире даже любители могут быть угрозой.',
+        n('Аделина замечает группу наёмников: кто в потёртой коже, кто в громоздких доспехах, с пыльными мечами и ржавыми ножами. Скорее люди, которые пытаются казаться опасными. Но в этом мире даже любители могут быть угрозой.',
           'Adelina notices a group of mercenaries: some in worn leather, some in bulky armour, with dusty swords and rusty knives. More like people trying to look dangerous. But in this world even amateurs can be a threat.'),
         map({
           record: 'c4',
@@ -811,15 +831,15 @@ export const CHAPTER_1 = {
               ),
             ]),
             point('temple', 'edge', 74, 62, 'Вернуться в храм', 'Go back to the temple', [
-              n('Аделина решает не рисковать и возвращается в храм. Безопасность важнее риска. Пока что.',
+              n('Аделина решает не рисковать и возвращается в храм. Лучше не рисковать. Пока что.',
                 'Adelina decides not to take the risk and heads back to the temple. Safety first. For now.'),
               ...forestWoman,
               bg('altar'),
-              n('Жрецов нет. Ни одного. Даже странного мужчины, встретившего её у портала, не видно.',
-                'No priests. Not one. Not even the strange man who met her at the portal.'),
+              n('Жрецов нет. Ни одного. Даже Нэйля не видно.',
+                'No priests. Not one. Not even Neil.'),
               n('Пустой зал давит, но в нём есть что-то успокаивающее. Холод мраморных стен, запах древних свечей. Она проходит мимо рядов колонн и останавливается перед алтарём. Камни вокруг покрыты тонкой сеткой пыли, будто время здесь остановилось.',
                 'The empty hall presses on her, yet there’s something soothing in it. The cold of marble walls, the smell of ancient candles. She walks past the rows of columns and stops before the altar. The stones around it are covered in a fine web of dust, as if time had stopped here.'),
-              n('Взгляд падает на небольшую нишу за тяжёлыми шторами. Аделина осторожно отодвигает ткань: там маленький алтарь, покрытый пылью.',
+              n('Взгляд падает на небольшую нишу за тяжёлыми шторами. Аделина осторожно отодвигает ткань: там маленький алтарь, заброшенный, как и всё здесь.',
                 'Her eye falls on a small niche behind heavy curtains. Adelina carefully pulls the fabric aside: there’s a little altar, thick with dust.'),
               n('На неё смотрит странный амулет из тёмного металла, украшенный непонятными рунами. Он мерцает едва заметным светом.',
                 'A strange amulet of dark metal looks back at her, covered in unfamiliar runes. It glimmers with a barely visible light.'),
@@ -830,8 +850,8 @@ export const CHAPTER_1 = {
                     'She reaches out. Her fingers tremble slightly. The metal is warm — as if someone had just been holding it.'),
                   relic('amulet'),
                   flag('amulet'),
-                  n('Несколько минут спустя она прячет амулет в карман и идёт искать келью, чувствуя, что этот храм хранит больше тайн, чем кажется.',
-                    'A few minutes later she hides the amulet in her pocket and goes to find a cell, feeling that this temple keeps more secrets than it seems.'),
+                  n('Несколько минут спустя она прячет амулет в карман и уходит из зала, чувствуя, что этот храм хранит больше тайн, чем кажется.',
+                    'A few minutes later she hides the amulet in her pocket and leaves the hall, feeling that this temple keeps more secrets than it seems.'),
                 ]),
                 option('edge', 'Не трогать. Чужое', 'Leave it. It isn’t hers', [
                   n('Она отступает и задёргивает штору.', 'She steps back and draws the curtain.'),
@@ -862,6 +882,7 @@ export const CHAPTER_1 = {
       next: 'night',
       nodes: [
         bg('cell'),
+        n('Молчаливая послушница у входа проводит её до кельи и исчезает.', 'A silent novice at the entrance leads her to a cell and vanishes.'),
         n('Аделина толкает дверь кельи. На столе горит одна свеча. У окна, спиной к ней, стоит Нэйль.',
           'Adelina pushes open the door of the cell. A single candle burns on the table. By the window, his back to her, stands Neil.'),
         n('Он оборачивается.', 'He turns around.'),
@@ -882,7 +903,7 @@ export const CHAPTER_1 = {
             'The temple answers for you. If something happens to you, everyone answers for it. Mirena. Me.', 'cold'),
         ]),
         when((s) => s.flags.miraSilent, [
-          say('neil', 'Мирена до темноты молчала, куда ты делась. Мать Ильва оставила её без ужина.',
+          say('neil', 'Мирена до темноты не говорила, куда ты делась. Мать Ильва оставила её без ужина.',
             'Mirena wouldn’t say where you’d gone until dark. Mother Ilva sent her to bed without supper.', 'cold'),
           think('Я попросила — она промолчала. И расплатилась за меня.', 'I asked — she kept quiet. And she paid for it instead of me.', 'tears'),
         ]),
@@ -898,6 +919,14 @@ export const CHAPTER_1 = {
             think('Откуда он вообще знает? Он что, следил?', 'How does he even know? Was he following me?', 'fear'),
           ]),
         ]),
+        when((s) => s.flags.c4 === 'mercs' && s.flags.c4m === 'mask', [
+          say('neil', 'Наёмники в таверне уже болтают про девчонку в странных штанах. Какую-то Соню.',
+            'The mercenaries in the tavern are already gossiping about a girl in strange trousers. Some Sonya.', 'cold'),
+          think('Сработало. Наполовину.', 'It worked. Halfway.', 'irony'),
+        ]),
+        when((s) => s.flags.c4 === 'mercs' && s.flags.c4m === 'edge', [
+          say('neil', 'Говорят, ты ушла от них молча. Хоть это было разумно.', 'They say you walked away from them without a word. That at least was sensible.', 'cold'),
+        ]),
         when((s) => s.flags.askedWitch, [
           say('neil', 'И не спрашивай в городе о ведьме. Никогда. Здесь за такие вопросы жгут дома.',
             'And never ask about the witch in town. Ever. Houses get burned here for questions like that.', 'anger'),
@@ -905,7 +934,7 @@ export const CHAPTER_1 = {
         when((s) => s.flags.followedWitch, [
           n('От её одежды пахнет полынью. Нэйль замечает это — и бледнеет.', 'Her clothes smell of wormwood. Neil notices — and goes pale.'),
           say('neil', 'Ты была в лесу?', 'Were you in the forest?', 'surprise'),
-          say('adelina', 'Нет.', 'No.'),
+          say('adelina', 'Нет.', 'No.', 'fear'),
           n('Он не верит. Но молчит.', 'He doesn’t believe her. But he says nothing.'),
         ]),
         when((s) => s.flags.c4 === 'walk', [
@@ -946,7 +975,7 @@ export const CHAPTER_1 = {
             ]),
           option('mask', '«Прости. Больше не повторится» — с вежливой улыбкой',
             '“Sorry. It won’t happen again” — with a polite smile', [
-              say('adelina', 'Прости. Больше не повторится.', 'Sorry. It won’t happen again.'),
+              say('adelina', 'Прости. Больше не повторится.', 'Sorry. It won’t happen again.', 'irony'),
               n('Улыбка выходит ровной, правильной. Слишком правильной.',
                 'The smile comes out even, proper. Too proper.'),
               say('neil', 'Не обещай того, во что сама не веришь.',
@@ -954,6 +983,10 @@ export const CHAPTER_1 = {
               bond('neil', -1),
             ]),
         )),
+        when((s) => s.flags.c2a === 'absence' && s.flags.c6 !== 'limit' && (s.bond?.neil ?? 0) >= 0, [
+          say('neil', 'Ты тогда, у очага, промолчала. Сейчас тоже можешь. Но лучше говори.',
+            'Back by the hearth you said nothing. You can now, too. But it’s better to talk.'),
+        ]),
         when((s) => s.flags.c2a === 'mask' && s.flags.c6 === 'limit', [
           say('neil', 'Ты огрызаешься, когда тебе страшно. Я заметил ещё там, у очага.',
             'You snap when you’re scared. I noticed it back there, by the hearth.', 'cold'),
@@ -966,12 +999,12 @@ export const CHAPTER_1 = {
           n('Он не смотрит ей в глаза.', 'He doesn’t look her in the eye.'),
           say('neil', 'Пути назад никто не знает. Ни один перешедший не вернулся.', 'No one knows the way back. Not one of the Crossed has ever returned.'),
           think('Значит, вот так. Значит — навсегда.', 'So that’s it. So it’s — for ever.', 'tears'),
-          n('Она стискивает зубы и смотрит в стену. Только не при нём. Только не сейчас.',
+          act('adelina', 'anger', 'Она стискивает зубы и смотрит в стену. Только не при нём. Только не сейчас.',
             'She clenches her teeth and stares at the wall. Not in front of him. Not now.'),
         ]),
         when((s) => (s.bond?.neil ?? 0) >= 2, [
-          n('Нэйль молчит. Потом молча кладёт на стол хлеб.', 'Neil says nothing. Then, without a word, he puts bread on the table.'),
-          say('neil', 'Ешь. Ты сегодня ничего не ела.', 'Eat. You haven’t eaten anything today.'),
+          n('Нэйль молчит. Потом кладёт на стол хлеб.', 'Neil says nothing. Then he puts bread on the table.'),
+          say('neil', 'Ешь. Ты сегодня ничего не ела.', 'Eat. You haven’t eaten anything today.', 'anger'),
           n('Голос всё ещё сердитый. Но у двери он останавливается — и оставляет ей свою свечу.',
             'His voice is still angry. But at the door he stops — and leaves her his candle.'),
           think('Злится — и отдаёт свечу. Странный способ злиться.', 'Angry — and gives me his candle. A strange way to be angry.'),
@@ -1001,8 +1034,8 @@ export const CHAPTER_1 = {
         n('Всё было слишком странно. Мирена, храм, город… Эти наёмники. Что-то в них было фальшивое. Как будто они сами играли в чужую игру и не до конца понимали правила.',
           'It was all too strange. Mirena, the temple, the town… Those mercenaries. Something about them was false. As if they were playing someone else’s game without quite knowing the rules.'),
         when(replied,
-          [think('Последнее, что я написала маме, — «люблю». Хоть что-то я сделала правильно.',
-            'The last thing I wrote to Mum was “love you”. At least I got one thing right.', 'closed'),
+          [think('Последнее, что мама от меня получила, — «люблю». Хоть что-то я сделала правильно.',
+            'The last thing Mum got from me was “love you”. At least I got one thing right.', 'closed'),
             n('От этой мысли не легче. Но и не так пусто.', 'The thought doesn’t make it easier. But it’s less empty.')],
           [think('Я так и не ответила маме. «Потом». Потом.',
             'I never replied to Mum. “Later.” Later.', 'tears'),
@@ -1010,6 +1043,14 @@ export const CHAPTER_1 = {
               'She imagines Mum calling. Once, twice, ten times. Calling Sonya. Driving to the university. Standing in that corridor with the blue lamps.'),
             act('adelina', 'tears', 'Аделина утыкается лицом в подушку и наконец плачет. Тихо, зло, до икоты. Здесь её никто не видит.',
               'Adelina buries her face in the pillow and finally cries. Quietly, angrily, until she hiccups. No one can see her here.')]),
+        when((s) => s.flags.exam === 'mask', [
+          think('Я ушла незаметно. Как всегда. Может, меня хватятся только к ведомости.',
+            'I slipped out unnoticed. As always. Maybe they won’t miss me until the marks sheet.', 'tears'),
+        ]),
+        when((s) => s.flags.c4w === 'edge', [
+          think('«Думаешь, её ищут?» Меня. Люди в сером. Я даже не знаю, как они выглядят.',
+            '“Think they’re looking for her?” For me. People in grey. I don’t even know what they look like.', 'fear'),
+        ]),
         when((s) => s.flags.innaNoticed, [
           think('Инна Викторовна засекла пять минут. Она первой заметит, что я не вернулась.',
             'Inna Viktorovna was timing five minutes. She’ll be the first to notice I never came back.', 'fear'),
@@ -1068,7 +1109,7 @@ export const CHAPTER_1 = {
         say('priest2', 'Она красная. Как кровь.', 'It’s red. Like blood.'),
         fx('flicker'),
         act('adelina', 'fear', 'Аделина садится в кровати. Сердце колотится где-то в горле.', 'Adelina sits up in bed. Her heart is pounding somewhere in her throat.'),
-        think('В ночь, когда я пришла.', 'On the night I arrived.', 'fear'),
+        think('В первую же ночь, как я здесь.', 'On my very first night here.', 'fear'),
       ],
     },
 
